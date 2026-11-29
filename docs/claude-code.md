@@ -10,6 +10,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | `/new-post` | Skill | `.claude/skills/new-post/SKILL.md` |
 | `/diagram` | Skill | `.claude/skills/diagram/SKILL.md` |
 | `/publish-post` | Skill | `.claude/skills/publish-post/SKILL.md` |
+| `/series-new` | Skill | `.claude/skills/series-new/SKILL.md` |
 | Proteger ficheros generados | Hook `PreToolUse` | `.claude/hooks/protect-generated.mjs` |
 | Proteger posts publicados | Hook `PreToolUse` | `.claude/hooks/protect-published-posts.mjs` |
 | Validar al terminar el turno | Hooks `PostToolUse` + `Stop` | `.claude/hooks/astro-check.mjs` |
@@ -64,6 +65,23 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
   5. Crea el borrador de LinkedIn en Typefully **sin programar**, y avisa si la cuota de publicación está agotada.
 - **Solo la invocas tú** (`disable-model-invocation: true`).
 - **Probado:** no de punta a punta, porque eso exige publicar un post real. Sí se ha comprobado que existen los tres subagentes y los ficheros que cita, que `src/lib/posts.ts` filtra solo por `published` y que el MCP de Typefully tiene un social set con LinkedIn conectado. Ese día (2026-11-29) la cuota de publicación estaba en 0 hasta el 1 de diciembre, y de ahí salió el aviso del paso 5. **La primera publicación real con esta skill sirve como prueba:** revisa cada paso.
+
+### `/series-new`
+
+- **Para qué:** crear una serie como pide la estrategia: comprobar antes que no se solapa con otra, dar un `id`, un nombre y una descripción pensados para búsqueda, y proponer un plan de posts con fechas.
+- **Cómo:** `/series-new Plataforma .NET: HybridCache, Native AOT --posts 4`.
+  1. Lee la estrategia, `series.yml` y el índice de posts.
+  2. Si el tema se solapa con una serie existente, propone **ampliarla**, con su plan, y para.
+  3. Si no, propone la serie y el plan de posts y **para a pedir confirmación**.
+  4. Con el sí, añade la entrada a `series.yml` y, si se le pide, crea los borradores con las reglas de `/new-post`.
+- **Ritmo:** no impone ninguno. Mide el del calendario real y, si no coincide con «Orden y ritmo» de la estrategia, muestra los dos y pregunta. Detecta también las series en curso (con borradores, con fechas futuras o con una descripción que promete más posts) y pregunta si intercalar.
+- **Seguro de añadir antes de tiempo:** `/series/<id>` no se genera hasta que la serie tiene un post publicado.
+- **Solo la invocas tú.**
+- **Probado en seco** (pasos 1 a 3, sin escribir nada) con dos casos:
+  - «OpenTelemetry y observabilidad en .NET»: detectó el solape con `aspire` (la estrategia la mete en ese grupo y «Aspire sin humo» ya presenta OpenTelemetry) y propuso ampliar esa serie.
+  - «Plataforma .NET»: propuso la serie `dotnet-10`, un plan de 4 posts, enlaces a 3 posts publicados y el aviso de que .NET 11 ya habrá salido.
+
+  La prueba encontró cinco ambigüedades, corregidas en este mismo commit. La principal: el calendario real publica **cada 2 días** (51 de 64 intervalos desde septiembre de 2026) y la estrategia dice uno por semana. Por eso ni esta skill ni `/new-post` eligen el ritmo por su cuenta.
 
 ## Hooks
 

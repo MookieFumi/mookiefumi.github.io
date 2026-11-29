@@ -25,7 +25,7 @@ Orden: primero lo que evita errores publicados (datos y código), después serie
 | | Pieza | Tipo | Qué hace |
 | --- | --- | --- | --- |
 | ☑ | `seo-linker` | Subagente | Propone enlaces internos del post nuevo a los publicados y de los antiguos al nuevo |
-| ☐ | `/series-new` | Skill | Crea la serie en `series.yml` con su descripción orientada a búsqueda y el plan de posts y fechas |
+| ☑ | `/series-new` | Skill | Crea la serie en `series.yml` con su descripción orientada a búsqueda y el plan de posts y fechas |
 | ☐ | `series-continuity` | Subagente | Revisa una serie entera: orden, solapes y que cada post anuncie y cumpla el siguiente |
 | ☐ | `/update-post` | Skill | Al retocar un post antiguo, añade `updated:` y revisa las versiones y los enlaces caducados |
 

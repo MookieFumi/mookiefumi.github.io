@@ -11,7 +11,8 @@ Cómo se trabaja en este repo, de la idea de un post a su publicación, ahora qu
 | Hook: validar al terminar el turno | Al final de cada turno que tocó `src/` | Automático |
 | `/new-post` | Al empezar un post | Mookie |
 | `/diagram` | Cuando un post necesita un diagrama | Mookie o Claude |
-| `editorial-reviewer` | Antes de publicar un post | Mookie o Claude, si se le pide |
+| `/publish-post` | Para publicar un borrador | Mookie |
+| `editorial-reviewer`, `fact-checker`, `code-sample-verifier` | Antes de publicar (los lanza `/publish-post`) o cuando se pida | Mookie o Claude, si se le pide |
 | MCP Playwright | Para ver el resultado en un navegador | Claude, si se le pide |
 | MCP context7 | Para consultar la documentación actual de una librería | Claude, con «usa context7» |
 | CI (`check&build`) | En cada pull request a `main` | GitHub Actions |
@@ -53,11 +54,10 @@ Los hooks no se pueden «olvidar»: los ejecuta Claude Code, no el modelo. Las s
 3. **Esqueleto:** `/new-post <tema> --serie <id>`. Crea el fichero con `published: false` y el front matter validado.
 4. **Escribir.** Con `pnpm dev` levantado, el post se ve en `http://localhost:4321/<slug>`. Si hace falta, `/diagram <qué debe mostrar> --post <slug>`.
 5. **Revisión visual:** «abre el post con Playwright en tema claro y oscuro y en ancho de móvil».
-6. **Revisión editorial:** «revisa el borrador con editorial-reviewer». Aplica los bloqueantes y decide qué mejoras entran.
+6. **Revisiones mientras escribes**, cuando quieras: `editorial-reviewer` (estilo y estrategia), `fact-checker` (datos y fuentes) y `code-sample-verifier` (que el C# compila y coincide con entry-hub).
 7. **Validación:** el hook ejecuta `pnpm check` al final de cada turno que tocó `src/`. Antes del PR, ejecuta `pnpm build` y `node scripts/check-links.mjs`.
 8. **PR** con `feat(posts): add post on <tema>`. Si el post sale más adelante, puede fusionarse con `published: false`.
-9. **Publicar:** cambia a `published: true` (en el mismo PR o en uno `feat(posts): publish …`) y fusiona con squash.
-10. **Difusión:** borrador de LinkedIn en Typefully, **sin programar** hasta que Mookie lo apruebe.
+9. **Publicar:** `/publish-post <slug>`. Pasa los tres revisores, para si hay bloqueantes, pide confirmación, cambia a `published: true`, valida, hace el commit y crea el borrador de LinkedIn en Typefully **sin programar**. Después: push, PR y merge con squash.
 
 ### Lo que no se hace
 

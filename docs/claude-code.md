@@ -9,6 +9,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | context7 | Servidor MCP | `.mcp.json` |
 | `/new-post` | Skill | `.claude/skills/new-post/SKILL.md` |
 | `/diagram` | Skill | `.claude/skills/diagram/SKILL.md` |
+| `/publish-post` | Skill | `.claude/skills/publish-post/SKILL.md` |
 | Proteger ficheros generados | Hook `PreToolUse` | `.claude/hooks/protect-generated.mjs` |
 | Proteger posts publicados | Hook `PreToolUse` | `.claude/hooks/protect-published-posts.mjs` |
 | Validar al terminar el turno | Hooks `PostToolUse` + `Stop` | `.claude/hooks/astro-check.mjs` |
@@ -50,6 +51,18 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
 - **Para qué:** juntar en un solo sitio el flujo de los diagramas, que hoy está repartido entre el README, `diagrams/render.sh` y tres familias de scripts: elegir el tipo (Mermaid, infografía o animado), numerarlo (`NN-nombre`), generar las versiones `-light` y `-dark`, y pegar el `<figure>` con `width`, `height` y un `alt` que describa de verdad el contenido.
 - **Cómo:** `/diagram flujo de refresh token --post 2027-01-05-broken-authentication-token-caducado`. Si el MCP de Playwright está activo y `pnpm dev` levantado, revisa el resultado en los dos temas.
 - **La podemos invocar los dos:** Claude puede usarla por su cuenta cuando un post necesita un diagrama. Solo puede ejecutar `render.sh` y los scripts de `diagrams/`.
+
+### `/publish-post`
+
+- **Para qué:** convertir la publicación en un solo paso que no se salte nada: revisores, confirmación, `published: true`, validación, commit y borrador de LinkedIn.
+- **Cómo:** `/publish-post broken authentication`. Los pasos:
+  1. Comprueba que el post es un borrador y que la rama no es `main`. Revisa también la fecha: el sitio publica en cuanto `published` es `true`, sin mirar `date` (`src/lib/posts.ts`), así que una fecha futura o atrasada se propone cambiar a la de hoy.
+  2. Lanza en paralelo `editorial-reviewer`, `fact-checker` y, si hay C#, `code-sample-verifier`, y junta sus resultados. **Si hay bloqueantes, para.**
+  3. Muestra la URL, la fecha y la serie, y **pide confirmación explícita**.
+  4. Cambia a `published: true`, ejecuta check, build y links, y hace el commit `feat(posts): publish <slug>` en la rama actual. **No hace push ni abre PRs.**
+  5. Crea el borrador de LinkedIn en Typefully **sin programar**, y avisa si la cuota de publicación está agotada.
+- **Solo la invocas tú** (`disable-model-invocation: true`).
+- **Probado:** no de punta a punta, porque eso exige publicar un post real. Sí se ha comprobado que existen los tres subagentes y los ficheros que cita, que `src/lib/posts.ts` filtra solo por `published` y que el MCP de Typefully tiene un social set con LinkedIn conectado. Ese día (2026-11-29) la cuota de publicación estaba en 0 hasta el 1 de diciembre, y de ahí salió el aviso del paso 5. **La primera publicación real con esta skill sirve como prueba:** revisa cada paso.
 
 ## Hooks
 

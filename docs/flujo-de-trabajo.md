@@ -96,6 +96,13 @@ Las dependencias se revisan **cada semana**, con `.github/dependabot.yml`:
 3. `pnpm check`, `pnpm build` y `node scripts/check-links.mjs`.
 4. PR `chore(deps): …` con las versiones (antes → después). Si cubre PRs abiertos de Dependabot, ciérralos mencionándolo.
 
+## Medición mensual
+
+La primera semana de cada mes:
+1. Descarga de Search Console las exportaciones del mes anterior: Rendimiento y, si se puede, Indexación. Déjalas en `.search-console/<aaaa-mm>/`, que no se sube.
+2. `/search-console-review <aaaa-mm>`. Genera `docs/seo/<aaaa-mm>.md` con las tablas, la lectura y tres acciones, y hace su commit.
+3. Las acciones de títulos y descripciones se aplican con `/update-post`. Las series en ⚠️ (tres meses sin clics) se revisan antes de escribir más posts de ellas.
+
 ## Mantener las automatizaciones
 
 - **Si cambia una regla** del README o de la estrategia editorial, revisa la skill o el subagente que la aplica (`new-post`, `diagram`, `editorial-reviewer`). La tabla de [`claude-code.md`](claude-code.md) dice qué pieza vive en qué fichero.

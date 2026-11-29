@@ -11,6 +11,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | `/diagram` | Skill | `.claude/skills/diagram/SKILL.md` |
 | `/publish-post` | Skill | `.claude/skills/publish-post/SKILL.md` |
 | `/series-new` | Skill | `.claude/skills/series-new/SKILL.md` |
+| `/search-console-review` | Skill + script | `.claude/skills/search-console-review/SKILL.md`, `.claude/scripts/search-console-report.mjs` |
 | `/update-post` | Skill + script | `.claude/skills/update-post/SKILL.md`, `.claude/scripts/check-external-links.mjs` |
 | Proteger ficheros generados | Hook `PreToolUse` | `.claude/hooks/protect-generated.mjs` |
 | Proteger posts publicados | Hook `PreToolUse` | `.claude/hooks/protect-published-posts.mjs` |
@@ -110,6 +111,28 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
   - erratas («XCode → Windows», «debebería», «alchivo»).
 
   Decidió bien no compilar el código de Xamarin, y señaló como «de memoria» lo que no pudo contrastar. Corregidas en este commit sus cuatro ambigüedades: el separador ` -- ` para el alcance, qué hacer en la rama de otro trabajo, evaluar el código y los datos contra las propuestas de la auditoría, y Microsoft Learn como alternativa a context7. El post no se ha tocado.
+
+### `/search-console-review`
+
+- **Para qué:** el informe mensual de la sección «Qué se mide» de la estrategia: indexados frente a publicados, consultas con impresiones y qué serie tiene más clics. Aplica también su regla: **una serie que no mueve nada en tres meses se revisa antes de escribir más posts de ella.**
+- **Cómo:** `/search-console-review 2026-12`.
+  1. Busca las exportaciones CSV de Search Console en `.search-console/<aaaa-mm>/` (no se versionan). Si no están, explica qué descargar y para.
+  2. Ejecuta `.claude/scripts/search-console-report.mjs`, que genera las tablas en `docs/seo/<aaaa-mm>.md` y un resumen en `docs/seo/<aaaa-mm>.json`.
+  3. Escribe la sección «Lectura y acciones»: series en ⚠️ con un título o enfoque propuesto, indexación, oportunidades con el post y el cambio de título o `description` que las acercaría, ideas de contenido y tres acciones como máximo.
+  4. Hace el commit `docs(seo): …`.
+- **`search-console-report.mjs`:**
+  - lee las exportaciones en inglés o en español (separadores de miles y decimales de las dos configuraciones, CTR con `%`, BOM, comillas);
+  - normaliza las URLs (`.html`, barra final, consulta) y las cruza con los posts publicados y sus series;
+  - excluye de los indexables los posts con `noindex` o `canonicalPost`;
+  - con `--previous`, calcula las variaciones y arrastra el contador de **meses sin clics** de cada serie;
+  - saca las oportunidades: consultas con 20 impresiones o más, en posiciones 4 a 20 y con un CTR por debajo del 3 %.
+- **Histórico:** los informes de `docs/seo/` se versionan. El JSON de cada mes es la entrada del siguiente, así que conviene no saltarse meses: si falta uno, el contador de meses sin clics se reinicia.
+- **Solo la invocas tú.**
+- **Probado:**
+  - el script, con exportaciones sintéticas en español (BOM, «1.250», «3,5 %», una consulta con coma entre comillas y un CSV de países que se ignora), un JSON del mes anterior y URLs de posts reales. Las series, las variaciones, la alerta ⚠️ al tercer mes sin clics de `oauth-microservicios`, las oportunidades y los publicados sin indexar salen correctos;
+  - de la prueba salieron dos arreglos: el punto de miles se leía como decimal («1.250» → 1,25) y las traducciones aparecían como «sin indexar». El análisis numérico tiene 12 casos comprobados.
+
+  La parte de la skill que interpreta los datos se probará con el primer informe real: depende de que Search Console esté verificado.
 
 ## Hooks
 

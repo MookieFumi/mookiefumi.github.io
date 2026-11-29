@@ -33,7 +33,7 @@ Orden: primero lo que evita errores publicados (datos y código), después serie
 
 | | Pieza | Tipo | Qué hace |
 | --- | --- | --- | --- |
-| ☐ | `/search-console-review` | Skill | El informe mensual de la sección «Qué se mide» de la estrategia: indexadas frente a publicadas, consultas y series |
+| ☑ | `/search-console-review` | Skill | El informe mensual de la sección «Qué se mide» de la estrategia: indexadas frente a publicadas, consultas y series |
 
 ## Fase 4. Voz y tono: que no suene a IA
 

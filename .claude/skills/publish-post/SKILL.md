@@ -50,8 +50,9 @@ Después, **pide confirmación explícita para publicar.** No sigas sin un «sí
 ## 4. Publica y valida
 
 1. Cambia `published: false` por `published: true`. Si Mookie aceptó otra fecha, cambia también `date`.
-2. Valida: `pnpm check`, `pnpm build` y `node scripts/check-links.mjs`. Si `pnpm` no está en el PATH, usa `npx -y pnpm@10.28.0`. Si algo falla, corrígelo o devuelve el post a `published: false` y explica por qué.
-3. Haz el commit en la rama actual, solo con el post (y sus imágenes o diagramas si son nuevos):
+2. **Enlaces pendientes:** busca en `docs/enlaces-pendientes.md` las filas cuyo destino es este post. Para cada una, sustituye en el post de origen la «frase actual» por la «frase con enlace» y borra la fila del fichero. Si la frase de origen ya no está igual, no la fuerces: dilo y deja la fila. Estos cambios van en el mismo commit que la publicación.
+3. Valida: `pnpm check`, `pnpm build` y `node scripts/check-links.mjs`. Si `pnpm` no está en el PATH, usa `npx -y pnpm@10.28.0`. Si algo falla, corrígelo o devuelve el post a `published: false` y explica por qué.
+4. Haz el commit en la rama actual, solo con el post (y sus imágenes o diagramas si son nuevos), más los posts de origen y `docs/enlaces-pendientes.md` si se aplicaron enlaces pendientes:
 
    ```
    feat(posts): publish <slug>

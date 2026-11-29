@@ -65,6 +65,7 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
   3. Muestra la URL, la fecha y la serie, y **pide confirmación explícita**.
   4. Cambia a `published: true`, ejecuta check, build y links, y hace el commit `feat(posts): publish <slug>` en la rama actual. **No hace push ni abre PRs.**
   5. Crea el borrador de LinkedIn en Typefully **sin programar**, y avisa si la cuota de publicación está agotada.
+- **Enlaces pendientes:** al publicar, aplica las filas de [`enlaces-pendientes.md`](enlaces-pendientes.md) cuyo destino es el post. Son enlaces hacia él desde posts publicados que no se podían poner mientras era borrador. Después las borra de ese fichero, todo en el mismo commit.
 - **Solo la invocas tú** (`disable-model-invocation: true`).
 - **Probado:** no de punta a punta, porque eso exige publicar un post real. Sí se ha comprobado que existen los tres subagentes y los ficheros que cita, que `src/lib/posts.ts` filtra solo por `published` y que el MCP de Typefully tiene un social set con LinkedIn conectado. Ese día (2026-11-29) la cuota de publicación estaba en 0 hasta el 1 de diciembre, y de ahí salió el aviso del paso 5. **La primera publicación real con esta skill sirve como prueba:** revisa cada paso.
 

@@ -7,6 +7,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | Playwright | Servidor MCP | `.mcp.json` |
 | context7 | Servidor MCP | `.mcp.json` |
 | `/new-post` | Skill | `.claude/skills/new-post/SKILL.md` |
+| `/diagram` | Skill | `.claude/skills/diagram/SKILL.md` |
 
 Los ficheros de `.claude/` y `.mcp.json` se versionan para que cualquier sesión en el repo tenga lo mismo. Lo personal va en `.claude/settings.local.json`, que no se sube.
 
@@ -36,3 +37,9 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
 - **Cómo:** `/new-post HybridCache en .NET 10 --serie ef-core`, o con fecha: `/new-post Vertical slice --fecha 2027-01-12`. Deja un esqueleto con comentarios por sección, ejecuta `pnpm check` y dice qué falta.
 - **Solo la invocas tú** (`disable-model-invocation: true`): crear un post es una decisión editorial.
 - **Fuentes:** remite a `README.md` («Escribir un post») y a `docs/estrategia-editorial.md`. Si cambian esas reglas, actualiza también la skill.
+
+### `/diagram`
+
+- **Para qué:** juntar en un solo sitio el flujo de los diagramas, que hoy está repartido entre el README, `diagrams/render.sh` y tres familias de scripts: elegir el tipo (Mermaid, infografía o animado), numerarlo (`NN-nombre`), generar las versiones `-light` y `-dark`, y pegar el `<figure>` con `width`, `height` y un `alt` que describa de verdad el contenido.
+- **Cómo:** `/diagram flujo de refresh token --post 2027-01-05-broken-authentication-token-caducado`. Si el MCP de Playwright está activo y `pnpm dev` levantado, revisa el resultado en los dos temas.
+- **La podemos invocar los dos:** Claude puede usarla por su cuenta cuando un post necesita un diagrama. Solo puede ejecutar `render.sh` y los scripts de `diagrams/`.

@@ -49,6 +49,7 @@ Los hooks no se pueden «olvidar»: los ejecuta Claude Code, no el modelo. Las s
   | `ci` | Workflows y scripts de validación |
   | `docs` | README y `docs/` |
 
+- **Pull request en inglés:** título, descripción y comentarios, igual que los commits, aunque los posts y `docs/` estén en español.
 - **Pull request:** debe pasar el check `check&build` del CI, que ejecuta `pnpm check` (tipos, esquema y referencias), `pnpm build` y `scripts/check-links.mjs`.
 - **Merge siempre con squash.** Cada PR queda como un commit en `main`, con el título del PR.
 - Al fusionar, `deploy.yml` publica en GitHub Pages. Cloudflare sirve la caché y las redirecciones 301 (ver [`cloudflare.md`](cloudflare.md)).

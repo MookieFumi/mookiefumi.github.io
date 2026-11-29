@@ -174,4 +174,4 @@ Las dos se combinan bien. En entry-hub, el listado usa la consulta acotada porqu
 - Hay dos arreglos: filtrar la consulta por el propietario o cargar el objeto y preguntar a `IAuthorizationService`. El segundo deja la regla en un solo sitio.
 - Ninguno de los dos te protege del endpoint en el que te olvides de aplicarlo.
 
-El código está en [entry-hub](https://github.com/mookie-studio/entry-hub). En el siguiente post veremos qué no te protege aunque lo parezca, como usar GUID en lugar de enteros, si conviene devolver `403` o `404` y el test que falla cuando un endpoint nuevo se olvida de la comprobación.
+El código está en [entry-hub](https://github.com/mookie-studio/entry-hub). En el siguiente post veremos [qué no te protege aunque lo parezca](/2027-01-03-bola-un-guid-no-es-un-permiso), como usar GUID en lugar de enteros, si conviene devolver `403` o `404` y el test que falla cuando un endpoint nuevo se olvida de la comprobación.

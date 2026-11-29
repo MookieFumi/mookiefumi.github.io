@@ -4,6 +4,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 
 | Pieza | Tipo | Fichero |
 | --- | --- | --- |
+| Instrucciones del repo | Memoria del proyecto | `CLAUDE.md` |
 | Playwright | Servidor MCP | `.mcp.json` |
 | context7 | Servidor MCP | `.mcp.json` |
 | `/new-post` | Skill | `.claude/skills/new-post/SKILL.md` |

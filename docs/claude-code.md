@@ -1,6 +1,6 @@
 # Automatizaciones de Claude Code
 
-Qué hay configurado para trabajar en este repo con Claude Code, por qué existe cada pieza y cómo se usa. Cada sección corresponde a un commit de la rama `chore/claude-code-automations`, así que `git log -- <fichero>` lleva al motivo original.
+Qué hay configurado para trabajar en este repo con Claude Code, por qué existe cada pieza y cómo se usa. Para saber en qué momento del trabajo se usa cada pieza, ver [`flujo-de-trabajo.md`](flujo-de-trabajo.md). Cada sección corresponde a un commit de la rama `chore/claude-code-automations`, así que `git log -- <fichero>` lleva al motivo original.
 
 | Pieza | Tipo | Fichero |
 | --- | --- | --- |

@@ -1,0 +1,42 @@
+# Weekly dependency review (docs/flujo-de-trabajo.md, «Dependencias»).
+# Grouped so each week brings at most one PR per ecosystem. Security updates are
+# separate: Dependabot opens them as soon as an advisory is published.
+version: 2
+updates:
+  - package-ecosystem: npm # Also handles pnpm-lock.yaml.
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/Madrid
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+    labels: [dependencies]
+    groups:
+      # Minor and patch updates of everything, in one PR.
+      minor-and-patch:
+        update-types: [minor, patch]
+      # Majors of the Astro toolchain go together: they have to be upgraded at the same time.
+      astro-major:
+        patterns: ["astro", "@astrojs/*"]
+        update-types: [major]
+    ignore:
+      # The Astro tooling requires `typescript@<7`. Remove when @astrojs/check supports 7.
+      - dependency-name: typescript
+        versions: [">=7"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/Madrid
+    commit-message:
+      prefix: ci(deps)
+    labels: [dependencies]
+    groups:
+      actions:
+        patterns: ["*"]

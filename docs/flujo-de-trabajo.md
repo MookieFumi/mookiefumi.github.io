@@ -74,14 +74,27 @@ Los hooks no se pueden «olvidar»: los ejecuta Claude Code, no el modelo. Las s
 
 ## Dependencias
 
-- Las alertas de seguridad las abre Dependabot como PR. No hay `dependabot.yml` para actualizaciones de versión, así que se revisan a mano, una vez al mes:
-  1. Rama `chore/update-dependencies-aaaa-mm-dd`.
-  2. `pnpm outdated`, luego `pnpm update` para menores y parches, o `pnpm up --latest <paquete>` para mayores, después de leer su guía de actualización.
-  3. Revisa el diff del lockfile: que solo cambie lo esperado.
-  4. `pnpm check`, `pnpm build` y `node scripts/check-links.mjs`.
-  5. PR `chore(deps): …` con las versiones (antes → después) y lo que se queda fuera y por qué.
-- **TypeScript 7 está bloqueado** mientras las herramientas de Astro pidan `typescript@<7`.
-- Si hay PRs de Dependabot abiertos, se cierran cuando la actualización manual ya los cubre, mencionándolos en el PR.
+Las dependencias se revisan **cada semana**, con `.github/dependabot.yml`:
+
+- **Los lunes a las 07:00 (hora de Madrid)**, Dependabot abre como mucho un PR por ecosistema:
+  - `chore(deps)`: todas las versiones menores y parches de npm, agrupadas en el grupo `minor-and-patch`.
+  - `chore(deps)`: las versiones mayores de Astro (`astro` y `@astrojs/*`) juntas en el grupo `astro-major`, porque se actualizan a la vez.
+  - `ci(deps)`: las GitHub Actions, también agrupadas.
+  - Las demás versiones mayores llegan como PRs sueltos.
+- **Las alertas de seguridad** no esperan al lunes: Dependabot las abre en cuanto se publica el aviso.
+- **TypeScript 7 se ignora** (`ignore` en `dependabot.yml`) mientras las herramientas de Astro pidan `typescript@<7`. Cuando `@astrojs/check` lo soporte, quita esa regla.
+
+**Revisar el PR semanal:**
+1. Que el CI (`check&build`) esté en verde.
+2. Lee la lista de versiones del PR. Si hay una mayor, lee su guía de actualización antes de fusionar (la de [Astro](https://docs.astro.build/en/upgrade-astro/) para el grupo `astro-major`).
+3. Revisa el diff del lockfile: que solo cambie lo esperado.
+4. Fusiona con squash. Si no se puede fusionar aún, deja un comentario con el motivo.
+
+**A mano**, cuando haga falta algo que Dependabot no cubre (un `pnpm.overrides`, por ejemplo):
+1. Rama `chore/update-dependencies-aaaa-mm-dd`.
+2. `pnpm outdated`, luego `pnpm update` o `pnpm up --latest <paquete>`.
+3. `pnpm check`, `pnpm build` y `node scripts/check-links.mjs`.
+4. PR `chore(deps): …` con las versiones (antes → después). Si cubre PRs abiertos de Dependabot, ciérralos mencionándolo.
 
 ## Mantener las automatizaciones
 

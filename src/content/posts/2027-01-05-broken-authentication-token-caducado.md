@@ -14,7 +14,7 @@ Si a una empresa que vive de la autenticación se le coló un camino así, a cua
 
 ## Qué es API2 y qué parte le toca a tu API
 
-El segundo riesgo del [OWASP API Security Top 10](https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/) de 2023 es *Broken Authentication*. OWASP lo califica de fácil de explotar y de común, con un impacto grave: quien lo aprovecha puede hacerse con cuentas ajenas, y el sistema difícilmente distingue sus acciones de las del usuario legítimo.
+El segundo riesgo del [OWASP API Security Top 10](https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/) de 2023 es *Broken Authentication*. OWASP lo califica de fácil de explotar y de común, con un impacto grave: quien lo aprovecha puede hacerse con cuentas ajenas, y el sistema difícilmente distingue sus acciones de las del usuario legítimo.
 
 La lista de síntomas es larga. Una parte va de contraseñas y del login: credential stuffing, fuerza bruta sin bloqueo, contraseñas débiles o mal guardadas. Si delegas el login en un proveedor de identidad (Entra ID, Keycloak, Auth0...), esa parte es suya. Lo que queda en tu API son estos puntos de la misma lista:
 

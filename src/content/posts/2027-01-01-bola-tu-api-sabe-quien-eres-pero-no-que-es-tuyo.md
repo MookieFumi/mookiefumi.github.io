@@ -14,13 +14,13 @@ Para explotarlo bastaba un navegador. En las APIs ese fallo se llama BOLA y enca
 
 ## Qué es BOLA
 
-El [OWASP API Security Top 10](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) de 2023 pone en primer lugar la *Broken Object Level Authorization*, BOLA. La regla que propone es corta:
+El [OWASP API Security Top 10](https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/) de 2023 pone en primer lugar la *Broken Object Level Authorization*, BOLA. La regla que propone es corta:
 
 > Every API endpoint that receives an ID of an object, and performs any action on the object, should implement object-level authorization checks.
 
 Que alguien pueda llamar a un endpoint no le da derecho sobre cualquier objeto que pida por él: la comprobación tiene que hacerse con el objeto concreto. OWASP lo califica de fácil de explotar y de muy extendido. También explica por qué abunda en las APIs: el servidor no guarda el estado del cliente y decide qué objeto tocar con los ids que el propio cliente le manda.
 
-Puede que lo conozcas como IDOR (*Insecure Direct Object Reference*), que es el nombre que OWASP usaba para aplicaciones web hasta 2017. [MITRE recoge los dos nombres](https://cwe.mitre.org/data/definitions/639.html) para la misma debilidad, la CWE-639.
+Puede que lo conozcas como IDOR (*Insecure Direct Object Reference*), que fue una categoría propia del OWASP Top 10 para aplicaciones web hasta la edición de 2013; en la de 2017 [se fusionó en *Broken Access Control*](https://owasp.github.io/www-project-top-ten/2017/Release_Notes). [MITRE recoge los dos nombres](https://cwe.mitre.org/data/definitions/639.html) como términos alternativos de la CWE-639, aunque con matices: IDOR es más amplio, porque también cubre el path traversal, y BOLA solo se solapa en parte con ella.
 
 El mismo documento lo separa de otro riesgo con el que se suele confundir. Si el usuario llega a un endpoint al que no debería poder llamar, por ejemplo uno de administración, es *Broken Function Level Authorization* (API5). En BOLA el usuario sí puede llamar al endpoint, y el fallo está en el objeto que pide.
 

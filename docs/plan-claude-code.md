@@ -1,0 +1,47 @@
+# Plan de automatizaciones
+
+Hoja de ruta de lo que falta por automatizar con Claude Code. Cada punto se hace como el resto del repo: su rama, un commit `chore(claude): …` por pieza, su sección en [`claude-code.md`](claude-code.md) y su PR con squash. Cuando un punto se termine, márcalo con el número del PR.
+
+Orden: primero lo que evita errores publicados (datos y código), después series y SEO, luego mantenimiento y, al final, la voz y el tono para que los posts no suenen a IA. La última fase va al final a propósito: se apoya en el corpus de posts revisados que dejan las anteriores.
+
+## Fase 0. Cerrar lo empezado
+
+| | Tarea | Hecho cuando |
+| --- | --- | --- |
+| ☐ | Fusionar el PR de dependencias (#97) | CI en verde y squash en `main` |
+| ☐ | PR de `chore/claude-code-automations` | CI en verde y squash en `main` |
+| ☐ | Probar los hooks en una sesión real: editar `pnpm-lock.yaml`, `git mv` de un post publicado y un `topic` inexistente | Los tres se bloquean con su mensaje |
+
+## Fase 1. Que no se publique nada falso
+
+| | Pieza | Tipo | Qué hace | Hecho cuando |
+| --- | --- | --- | --- | --- |
+| ☐ | `fact-checker` | Subagente (Read, Grep, WebSearch, WebFetch) | Verifica cada cifra, fecha, cita y versión del post contra su fuente enlazada, y marca lo que no tiene fuente o no cuadra | Detecta un dato alterado a propósito en un post de prueba |
+| ☐ | `code-sample-verifier` | Subagente (Read, Bash) | Extrae los bloques `csharp` y los compila en un proyecto temporal o contra `entry-hub`, y avisa de APIs obsoletas | Un post con un error de compilación provocado lo detecta |
+| ☐ | `/publish-post` | Skill, solo la invocas tú | Lista de comprobación (editorial-reviewer y fact-checker pasados), `published: true`, check, build y links, y el borrador de LinkedIn en Typefully sin programar | Publicar un post es un solo comando y no programa nada |
+
+## Fase 2. Series y SEO
+
+| | Pieza | Tipo | Qué hace |
+| --- | --- | --- | --- |
+| ☐ | `seo-linker` | Subagente | Propone enlaces internos del post nuevo a los publicados y de los antiguos al nuevo |
+| ☐ | `/series-new` | Skill | Crea la serie en `series.yml` con su descripción orientada a búsqueda y el plan de posts y fechas |
+| ☐ | `series-continuity` | Subagente | Revisa una serie entera: orden, solapes y que cada post anuncie y cumpla el siguiente |
+| ☐ | `/update-post` | Skill | Al retocar un post antiguo, añade `updated:` y revisa las versiones y los enlaces caducados |
+
+## Fase 3. Mantenimiento
+
+| | Pieza | Tipo | Qué hace |
+| --- | --- | --- | --- |
+| ☐ | `.github/dependabot.yml` | Configuración | Actualizaciones de versión mensuales y agrupadas (npm y GitHub Actions), con TypeScript 7 ignorado mientras Astro no lo soporte. Sustituye la revisión manual de [`flujo-de-trabajo.md`](flujo-de-trabajo.md) |
+| ☐ | `/search-console-review` | Skill | El informe mensual de la sección «Qué se mide» de la estrategia: indexadas frente a publicadas, consultas y series |
+
+## Fase 4. Voz y tono: que no suene a IA
+
+| | Pieza | Tipo | Qué hace |
+| --- | --- | --- | --- |
+| ☐ | Corpus de correcciones | `docs/voz/` | Pares «texto propuesto → texto de Mookie» sacados de las revisiones de las fases anteriores. Es la base de todo lo demás de esta fase |
+| ☐ | `voz-mookie` | Skill, solo la carga Claude | Guía de estilo derivada de los posts publicados y del corpus: arranque con un caso real, segunda persona, longitud de las frases, cierres y palabras vetadas. Se carga al escribir, en lugar de corregir después |
+| ☐ | `scripts/lint-prosa.mjs` | Script, sin LLM | Detecta muletillas («crucial», «robusto», «en resumen», «no es solo… es…»), tríadas, exceso de negritas y párrafos largos |
+| ☐ | Hook de prosa | Hook `PostToolUse` sobre los posts | Ejecuta `lint-prosa` y avisa sin bloquear |
+| ☐ | Hook de publicación | Hook `PreToolUse` | Pide confirmación al cambiar a `published: true` si el post no ha pasado por `editorial-reviewer` |

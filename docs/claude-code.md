@@ -95,11 +95,11 @@ echo '{"tool_input":{"file_path":"pnpm-lock.yaml"}}' | CLAUDE_PROJECT_DIR=$PWD n
   2. `stop` (`Stop`): si hay marca, la borra y valida. Si falla, sale con código 2 y Claude recibe las últimas 40 líneas del error para corregirlo antes de terminar el turno.
 - **Qué valida:**
   - `astro check` (lo mismo que `pnpm check`): tipos y esquema del front matter. Llama directamente a `node_modules/.bin/astro`, así que no hace falta que `pnpm` esté en el `PATH`.
-  - **Referencias de `topic` y `series`:** cada post tiene que usar un `id` que exista en `src/data/topics.yml` y `src/data/series.yml`. Esta comprobación existe porque `astro check` **y también `astro build`** solo registran un `[ERROR] Invalid content reference` y terminan con código 0 (comprobado el 2026-11-29 con Astro 7). Por eso hoy el CI tampoco frena un post con un tema que no existe.
+  - **Referencias de `topic`, `series` y `canonicalPost`:** ejecuta `scripts/check-content-refs.mjs`, el mismo script que forma parte de `pnpm check` y, por tanto, del CI. Existe porque `astro check` **y también `astro build`** solo registran un `[ERROR] Invalid content reference` y terminan con código 0 (comprobado el 2026-11-29 con Astro 7).
 - **Coste:** unos 7 segundos, y solo en los turnos que tocaron `src/` o la configuración. Los turnos de solo lectura no pagan nada.
 - **Sin bucles:** si el `Stop` ya viene de un bloqueo anterior (`stop_hook_active`), informa pero no vuelve a bloquear. Claude tiene un intento para corregir; si sigue fallando, te toca revisarlo con `pnpm check`.
 - **Límites:** las ediciones hechas con comandos de shell (`sed -i`, scripts) no dejan marca. Si falta `node_modules`, avisa y no valida.
-- **Probado con:** el repo limpio (0), un `topic` y una `series` inexistentes (2, con los dos mensajes), una fecha inválida (2, `InvalidContentEntryDataError`), el mismo error con `stop_hook_active` (0) y una edición de `README.md`, que no deja marca.
+- **Probado con:** el repo limpio (0), un `topic` inexistente (2, con el mensaje del script), una fecha inválida (2, `InvalidContentEntryDataError`), el mismo error con `stop_hook_active` (0) y una edición de `README.md`, que no deja marca.
 
 ## Subagentes
 

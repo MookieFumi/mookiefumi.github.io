@@ -11,7 +11,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check && node scripts/check-content-refs.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

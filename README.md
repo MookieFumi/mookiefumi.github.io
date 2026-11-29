@@ -11,7 +11,7 @@ pnpm install    # instala las dependencias
 pnpm dev        # servidor de desarrollo en http://localhost:4321, recarga al guardar
 pnpm build      # genera el sitio estático en dist/
 pnpm preview    # sirve dist/ para revisarlo tal como se publicará
-pnpm check      # valida los tipos y el front matter de todos los posts
+pnpm check      # valida los tipos, el front matter y las referencias (topic, series) de todos los posts
 ```
 
 Antes de subir cambios, ejecuta `pnpm check` y `pnpm build`. Es lo mismo que hace el workflow en cada pull request.
@@ -21,7 +21,7 @@ Antes de subir cambios, ejecuta `pnpm check` y `pnpm build`. Es lo mismo que hac
 Astro genera HTML estático en el build y no envía JavaScript al navegador salvo que un componente lo pida. Las piezas que importan:
 
 - **Rutas.** Cada fichero de `src/pages/` es una URL. `[slug].astro` genera una página por post a partir de la colección, y `page[num]/index.astro` genera la paginación (`/page2/`, `/page3/`…). Con `build.format: 'preserve'` los posts salen como `slug.html`, así que se sirven en `/aaaa-mm-dd-slug`, sin barra final.
-- **Colecciones de contenido.** `src/content.config.ts` define tres colecciones: `posts` (los ficheros de `src/content/posts/`), `topics` y `resources` (los YAML de `src/data/`). Cada una tiene un esquema: si un post tiene un campo mal o un `topic` que no existe, `pnpm check` y `pnpm build` fallan y dicen qué fichero es.
+- **Colecciones de contenido.** `src/content.config.ts` define cuatro colecciones: `posts` (los ficheros de `src/content/posts/`), `topics`, `series` y `resources` (los YAML de `src/data/`). Cada una tiene un esquema: si un post tiene un campo mal, `pnpm check` y `pnpm build` fallan y dicen qué fichero es. Las referencias rotas (un `topic`, una `series` o un `canonicalPost` que no existe) son la excepción: Astro solo las registra como `[ERROR]` y termina bien, así que las comprueba `scripts/check-content-refs.mjs`, que forma parte de `pnpm check`.
 - **Componentes y layouts.** Los ficheros `.astro` tienen una parte de código entre `---` (se ejecuta solo en el build) y una plantilla HTML con expresiones `{...}`. Los layouts de `src/layouts/` envuelven las páginas y los componentes de `src/components/` se reutilizan entre ellas.
 - **Ficheros estáticos.** Lo que hay en `public/` se copia tal cual a la raíz del sitio: `public/images/foo.png` se sirve en `/images/foo.png`.
 - **Código.** Los bloques de código se resaltan en el build con Shiki y el tema de `src/lib/shiki.mjs`. No hace falta ningún CSS ni script extra.

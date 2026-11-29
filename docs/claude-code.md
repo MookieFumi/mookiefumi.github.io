@@ -11,6 +11,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | Proteger ficheros generados | Hook `PreToolUse` | `.claude/hooks/protect-generated.mjs` |
 | Proteger posts publicados | Hook `PreToolUse` | `.claude/hooks/protect-published-posts.mjs` |
 | Validar al terminar el turno | Hooks `PostToolUse` + `Stop` | `.claude/hooks/astro-check.mjs` |
+| `editorial-reviewer` | Subagente | `.claude/agents/editorial-reviewer.md` |
 
 Los ficheros de `.claude/` y `.mcp.json` se versionan para que cualquier sesión en el repo tenga lo mismo. Lo personal va en `.claude/settings.local.json`, que no se sube.
 
@@ -99,3 +100,14 @@ echo '{"tool_input":{"file_path":"pnpm-lock.yaml"}}' | CLAUDE_PROJECT_DIR=$PWD n
 - **Sin bucles:** si el `Stop` ya viene de un bloqueo anterior (`stop_hook_active`), informa pero no vuelve a bloquear. Claude tiene un intento para corregir; si sigue fallando, te toca revisarlo con `pnpm check`.
 - **Límites:** las ediciones hechas con comandos de shell (`sed -i`, scripts) no dejan marca. Si falta `node_modules`, avisa y no valida.
 - **Probado con:** el repo limpio (0), un `topic` y una `series` inexistentes (2, con los dos mensajes), una fecha inválida (2, `InvalidContentEntryDataError`), el mismo error con `stop_hook_active` (0) y una edición de `README.md`, que no deja marca.
+
+## Subagentes
+
+Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que no llenan la conversación principal con lo que leen, y devuelven solo el resultado. `/agents` los lista.
+
+### `editorial-reviewer`
+
+- **Para qué:** pasar un borrador por los criterios de `docs/estrategia-editorial.md` y del README antes de publicarlo: título con intención de búsqueda, `description` a mano, tamaño de píldora, enlaces dentro de la serie, fuentes de las cifras, reglas del repo (sin `# Título`, lenguaje en los bloques de código, `alt` de los diagramas), precisión técnica y texto con aire de IA.
+- **Cómo:** «revisa el borrador de broken authentication con editorial-reviewer», o sin decir el post: toma el borrador más reciente.
+- **Solo lectura** (`Read`, `Glob`, `Grep`): devuelve un veredicto, los bloqueantes, las mejoras con la cita exacta y una propuesta, una tabla de frases con aire de IA y los cambios de SEO. Los cambios los aplicas tú o se los pides a Claude después.
+- **Complementos:** para una pasada más a fondo sobre el estilo, combínalo con la skill `humanizer` (plugin instalado a nivel de usuario, no en el repo).

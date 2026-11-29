@@ -17,6 +17,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | `editorial-reviewer` | Subagente | `.claude/agents/editorial-reviewer.md` |
 | `fact-checker` | Subagente | `.claude/agents/fact-checker.md` |
 | `seo-linker` | Subagente + script | `.claude/agents/seo-linker.md`, `.claude/scripts/posts-index.mjs` |
+| `series-continuity` | Subagente | `.claude/agents/series-continuity.md` |
 | `code-sample-verifier` | Subagente + script | `.claude/agents/code-sample-verifier.md`, `.claude/scripts/extract-code-blocks.mjs` |
 
 Los ficheros de `.claude/` y `.mcp.json` se versionan para que cualquier sesión en el repo tenga lo mismo. Lo personal va en `.claude/settings.local.json`, que no se sube.
@@ -178,3 +179,13 @@ Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que 
 - **Reglas que aplica:** solo destinos publicados y del mismo idioma, un enlace por destino, en la primera mención natural, con un texto descriptivo, rutas `/slug` sin barra final, anclas comprobadas en `dist/` y los enlaces de entrada hacia un borrador marcados para aplicar el día que se publique.
 - **Solo lectura**, salvo que ejecuta el script del índice y `grep`.
 - **Probado con:** el borrador de Broken Authentication (2027-01-05, con 1 enlace de entrada y 1 de salida). Propuso 4 enlaces de salida (Scalar y `user-jwts`, la audiencia en el post de OAuth, los tokens de test de Aspire y el endpoint de SSE) y 3 de entrada desde posts publicados, todos con su sección exacta. Descartó con motivo los posts de BOLA (borradores y ya en la caja de la serie) y un segundo enlace al mismo destino. Las 4 anclas con tilde que propuso existen en el HTML. De la prueba salieron las reglas de comprobar anclas (`check-links.mjs` no lo hace) y de aplicar los enlaces de entrada el día de la publicación.
+
+### `series-continuity`
+
+- **Para qué:** revisar una serie como un todo. Los demás revisores miran un post cada vez; este mira cómo encajan entre sí.
+- **Qué revisa:** el arco y el orden (que ningún post use algo que se explica después), las **promesas** («en el próximo post…») y si algún post posterior las cumple, los solapes y huecos frente a la `description` de la serie, la coherencia del ejemplo, la terminología y las versiones, el calendario y el enlazado en el texto entre posts de la serie.
+- **Cómo:** «revisa la serie owasp-api con series-continuity». Usa `posts-index.mjs --json --series <id>` y lee los posts en orden. En series de más de 10 posts lee entera la introducción, el cierre y los encabezados de todos, y entra en el cuerpo para confirmar lo que encuentre.
+- **Resultado:** un resumen, los bloqueantes (promesas sin cumplir, errores de orden, contradicciones) con citas literales, las mejoras, una tabla de calendario y la `description` de la serie (si se mantiene o el texto propuesto).
+- **Solo lectura.** Para propuestas de enlaces concretas remite a `seo-linker`.
+- **Cuándo:** al añadir un post a una serie, antes de publicar el último o al cerrarla.
+- **Probado con:** `owasp-api` (3 borradores, leídos enteros). No encontró bloqueantes: la única promesa explícita (del post 1 al 2) se cumple y el ejemplo de entry-hub es coherente (nombres, rutas, helpers de test). Mejoras: el post 3 no anuncia el siguiente riesgo aunque la `description` promete los diez, faltan enlaces en el texto entre los posts, y `sub` y `MapInboundClaims` se usan en el post 1 antes de explicarse en el 3. Por la discrepancia de ritmo que encontró, ahora la regla de calendario la presenta una sola vez, como decisión pendiente y no como fallo de la serie.

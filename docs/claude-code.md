@@ -9,6 +9,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | `/new-post` | Skill | `.claude/skills/new-post/SKILL.md` |
 | `/diagram` | Skill | `.claude/skills/diagram/SKILL.md` |
 | Proteger ficheros generados | Hook `PreToolUse` | `.claude/hooks/protect-generated.mjs` |
+| Proteger posts publicados | Hook `PreToolUse` | `.claude/hooks/protect-published-posts.mjs` |
 
 Los ficheros de `.claude/` y `.mcp.json` se versionan para que cualquier sesión en el repo tenga lo mismo. Lo personal va en `.claude/settings.local.json`, que no se sube.
 
@@ -71,3 +72,15 @@ echo '{"tool_input":{"file_path":"pnpm-lock.yaml"}}' | CLAUDE_PROJECT_DIR=$PWD n
   | `public/img/diagrams/*-{light,dark}.svg` | Salida de los scripts de diagramas | Cambiar la fuente en `diagrams/` y regenerar (`/diagram`) |
 
 - **Límites:** solo mira las herramientas de edición. Un comando de shell (`pnpm install`, `render.sh`) puede regenerar estos ficheros, que es justo lo que se quiere. Si un JSON llega mal formado, el hook deja pasar la acción en vez de bloquear por un fallo propio.
+
+### Proteger posts publicados
+
+- **Por qué:** el nombre de un post (`aaaa-mm-dd-slug`) es su URL pública. Si se renombra o se borra, se rompen los enlaces externos, el RSS y lo que Google tenga indexado. El README ya lo avisa, y este hook hace que se cumpla.
+- **Cuándo salta:** antes de cualquier comando `Bash`. Trocea el comando por `&&`, `||`, `;`, `|` y saltos de línea, y mira las órdenes `mv`, `rm`, `unlink` y `shred` (eso incluye `git mv` y `git rm`).
+- **Qué bloquea:**
+  - un fichero de `src/content/posts/` que existe y **no** tiene `published: false` (el esquema publica por defecto);
+  - comodines sobre los posts (`rm src/content/posts/*.md`) y el directorio entero, porque no se puede saber qué tocarían.
+- **Qué deja pasar:** borradores con `published: false`, que aún no tienen URL pública, y cualquier comando que solo lee (`ls`, `cat`, `git log`…).
+- **Si hay que cambiar una URL de verdad:** es decisión de Mookie y se hace a mano. Hay que añadir la entrada en `redirects` de `astro.config.mjs` y la regla 301 de Cloudflare (`docs/cloudflare.md`). Para retirar un post sin romper su URL, basta con `published: false`.
+- **Límites:** es un análisis de texto, no un intérprete de shell. Un script que renombre posts por dentro, o un `find -delete`, no lo detecta. Cubre el caso habitual, no un intento deliberado de saltárselo.
+- **Probado con:** `git mv` y `rm -f` de un post publicado, `git rm` con comillas, `mv` relativo desde `src/content/posts/`, comodines y el directorio entero (todos bloqueados), y `git mv` de un borrador, `ls`/`cat`, `rm -rf dist` y un `git commit -m 'mv post'` (todos permitidos).

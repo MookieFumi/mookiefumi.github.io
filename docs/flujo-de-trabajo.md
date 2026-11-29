@@ -12,10 +12,16 @@ Cómo se trabaja en este repo, de la idea de un post a su publicación, ahora qu
 | `/new-post` | Al empezar un post | Mookie |
 | `/diagram` | Cuando un post necesita un diagrama | Mookie o Claude |
 | `/publish-post` | Para publicar un borrador | Mookie |
+| `/series-new` | Al empezar una serie | Mookie |
+| `/update-post` | Para retocar un post ya publicado | Mookie |
+| `/search-console-review` | La primera semana de cada mes | Mookie |
 | `editorial-reviewer`, `fact-checker`, `code-sample-verifier` | Antes de publicar (los lanza `/publish-post`) o cuando se pida | Mookie o Claude, si se le pide |
+| `seo-linker` | Al terminar un borrador, o para auditar el enlazado de una serie o un tema | Mookie o Claude, si se le pide |
+| `series-continuity` | Al añadir un post a una serie o al cerrarla | Mookie o Claude, si se le pide |
 | MCP Playwright | Para ver el resultado en un navegador | Claude, si se le pide |
 | MCP context7 | Para consultar la documentación actual de una librería | Claude, con «usa context7» |
 | CI (`check&build`) | En cada pull request a `main` | GitHub Actions |
+| Dependabot | Los lunes a las 07:00 (y al momento para las alertas de seguridad) | GitHub |
 | Deploy | En cada push a `main` | GitHub Actions |
 
 Los hooks no se pueden «olvidar»: los ejecuta Claude Code, no el modelo. Las skills y los subagentes son instrucciones que hay que invocar.

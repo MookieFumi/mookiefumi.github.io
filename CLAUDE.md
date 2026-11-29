@@ -3,9 +3,10 @@
 Blog técnico de Mookie en español (Astro 7, pnpm, GitHub Pages detrás de Cloudflare). Lee antes de trabajar:
 
 - `docs/flujo-de-trabajo.md`: ramas, commits, PRs, el proceso de un post y las dependencias.
-- `docs/claude-code.md`: las skills, el subagente, los hooks y los MCP de este repo.
+- `docs/claude-code.md`: las skills, los subagentes, los hooks, los scripts y los MCP de este repo.
 - `README.md`: reglas de los posts, diagramas y estructura.
 - `docs/estrategia-editorial.md`: antes de proponer o escribir contenido.
+- `docs/plan-claude-code.md`: el estado del trabajo de automatización y lo pendiente (decisiones de Mookie incluidas). Empieza por ahí si se retoma ese trabajo.
 
 ## Reglas
 

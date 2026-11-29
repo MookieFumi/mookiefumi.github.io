@@ -4,11 +4,34 @@ Hoja de ruta de lo que falta por automatizar con Claude Code. Cada punto se hace
 
 Orden: primero lo que evita errores publicados (datos y código), después series y SEO, luego mantenimiento y, al final, la voz y el tono para que los posts no suenen a IA. La última fase va al final a propósito: se apoya en el corpus de posts revisados que dejan las anteriores.
 
+## Estado (2026-11-29)
+
+**Fases 1, 2 y 3 terminadas.** Todo está en la rama `chore/claude-code-automations`, **solo en local** (sin push ni PR). La rama reúne todo el trabajo, incluidas las dependencias, y no se fusiona hasta que Mookie lo diga. El detalle de cada pieza, con su prueba, está en [`claude-code.md`](claude-code.md), y el porqué de cada cambio, en el mensaje de su commit (`git log main..chore/claude-code-automations`).
+
+**Para retomar:** cambia a la rama con `git switch chore/claude-code-automations` y empieza por lo pendiente de abajo, en este orden.
+
+### Decisiones pendientes de Mookie
+
+| | Decisión | Contexto |
+| --- | --- | --- |
+| ☐ | **Ritmo de publicación** | `estrategia-editorial.md` dice «un post por semana, siempre el mismo día», pero desde septiembre de 2026 el calendario publica cada 2 días (51 de 64 intervalos) y el día de la semana va rotando. Hay dos opciones: mantener la estrategia y reorganizar las fechas de la cola (por ejemplo, OWASP los martes 5, 12 y 19 de enero), o actualizar «Orden y ritmo» a cada 2 días. Mientras tanto, `/new-post`, `/series-new` y `series-continuity` no eligen: muestran los dos ritmos y preguntan. |
+| ☐ | **Mejoras menores de la serie OWASP** | `series-continuity` propuso tres que no se aplicaron: llamar «handler de autorización» al `AuthorizationHandler` en el post 1, fijar «Broken Authentication (API2)» como nombre principal y decir una vez qué versión de .NET usa entry-hub. |
+| ☐ | **Borrar la rama remota de #97** | `chore/update-dependencies-2026-11-29` sigue en GitHub. Su commit ya está en esta rama y el PR #97 está cerrado. |
+
+### Tareas sueltas
+
+| | Tarea | Contexto |
+| --- | --- | --- |
+| ☐ | Verificar Search Console para `mookiefumi.com` | Ya estaba pendiente en la estrategia. Sin ella no hay datos para `/search-console-review`. |
+| ☐ | Aplicar los enlaces de entrada al post de Broken Authentication | Están en [`enlaces-pendientes.md`](enlaces-pendientes.md). Los aplica `/publish-post` el día que se publique. |
+| ☐ | Primera publicación real con `/publish-post` | No se ha podido probar de punta a punta sin publicar. Revisa cada paso la primera vez. |
+| ☐ | Instalar pnpm en esta máquina | `npm i -g pnpm@10.28.0` (Node 26 ya no trae corepack). Mientras tanto, `npx -y pnpm@10.28.0`. |
+
 ## Fase 0. Cerrar lo empezado
 
 | | Tarea | Hecho cuando |
 | --- | --- | --- |
-| ☐ | PR de `chore/claude-code-automations`, que lo reúne todo (incluidas las dependencias que iban en #97, ya cerrado) | CI en verde y squash en `main` |
+| ☐ | Push y PR de `chore/claude-code-automations`, que lo reúne todo (incluidas las dependencias que iban en #97, ya cerrado), cuando Mookie lo diga | CI en verde y squash en `main` |
 | ☐ | Probar los hooks en una sesión real: editar `pnpm-lock.yaml`, `git mv` de un post publicado y un `topic` inexistente | Los tres se bloquean con su mensaje |
 
 ## Fase 1. Que no se publique nada falso

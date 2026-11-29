@@ -10,6 +10,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | `/diagram` | Skill | `.claude/skills/diagram/SKILL.md` |
 | Proteger ficheros generados | Hook `PreToolUse` | `.claude/hooks/protect-generated.mjs` |
 | Proteger posts publicados | Hook `PreToolUse` | `.claude/hooks/protect-published-posts.mjs` |
+| Validar al terminar el turno | Hooks `PostToolUse` + `Stop` | `.claude/hooks/astro-check.mjs` |
 
 Los ficheros de `.claude/` y `.mcp.json` se versionan para que cualquier sesión en el repo tenga lo mismo. Lo personal va en `.claude/settings.local.json`, que no se sube.
 
@@ -84,3 +85,17 @@ echo '{"tool_input":{"file_path":"pnpm-lock.yaml"}}' | CLAUDE_PROJECT_DIR=$PWD n
 - **Si hay que cambiar una URL de verdad:** es decisión de Mookie y se hace a mano. Hay que añadir la entrada en `redirects` de `astro.config.mjs` y la regla 301 de Cloudflare (`docs/cloudflare.md`). Para retirar un post sin romper su URL, basta con `published: false`.
 - **Límites:** es un análisis de texto, no un intérprete de shell. Un script que renombre posts por dentro, o un `find -delete`, no lo detecta. Cubre el caso habitual, no un intento deliberado de saltárselo.
 - **Probado con:** `git mv` y `rm -f` de un post publicado, `git rm` con comillas, `mv` relativo desde `src/content/posts/`, comodines y el directorio entero (todos bloqueados), y `git mv` de un borrador, `ls`/`cat`, `rm -rf dist` y un `git commit -m 'mv post'` (todos permitidos).
+
+### Validar al terminar el turno
+
+- **Por qué:** para que un error de front matter o de tipos aparezca mientras Claude aún trabaja, y no en el CI del pull request.
+- **Cómo funciona:** un único script con dos modos.
+  1. `mark` (`PostToolUse` tras `Edit`, `Write` o `MultiEdit`): si el fichero está en `src/` o es `astro.config.mjs` o `tsconfig.json`, deja una marca para la sesión en `$TMPDIR/claude-astro-check/<session_id>.pending`.
+  2. `stop` (`Stop`): si hay marca, la borra y valida. Si falla, sale con código 2 y Claude recibe las últimas 40 líneas del error para corregirlo antes de terminar el turno.
+- **Qué valida:**
+  - `astro check` (lo mismo que `pnpm check`): tipos y esquema del front matter. Llama directamente a `node_modules/.bin/astro`, así que no hace falta que `pnpm` esté en el `PATH`.
+  - **Referencias de `topic` y `series`:** cada post tiene que usar un `id` que exista en `src/data/topics.yml` y `src/data/series.yml`. Esta comprobación existe porque `astro check` **y también `astro build`** solo registran un `[ERROR] Invalid content reference` y terminan con código 0 (comprobado el 2026-11-29 con Astro 7). Por eso hoy el CI tampoco frena un post con un tema que no existe.
+- **Coste:** unos 7 segundos, y solo en los turnos que tocaron `src/` o la configuración. Los turnos de solo lectura no pagan nada.
+- **Sin bucles:** si el `Stop` ya viene de un bloqueo anterior (`stop_hook_active`), informa pero no vuelve a bloquear. Claude tiene un intento para corregir; si sigue fallando, te toca revisarlo con `pnpm check`.
+- **Límites:** las ediciones hechas con comandos de shell (`sed -i`, scripts) no dejan marca. Si falta `node_modules`, avisa y no valida.
+- **Probado con:** el repo limpio (0), un `topic` y una `series` inexistentes (2, con los dos mensajes), una fecha inválida (2, `InvalidContentEntryDataError`), el mismo error con `stop_hook_active` (0) y una edición de `README.md`, que no deja marca.

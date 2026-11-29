@@ -13,6 +13,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | Proteger posts publicados | Hook `PreToolUse` | `.claude/hooks/protect-published-posts.mjs` |
 | Validar al terminar el turno | Hooks `PostToolUse` + `Stop` | `.claude/hooks/astro-check.mjs` |
 | `editorial-reviewer` | Subagente | `.claude/agents/editorial-reviewer.md` |
+| `fact-checker` | Subagente | `.claude/agents/fact-checker.md` |
 
 Los ficheros de `.claude/` y `.mcp.json` se versionan para que cualquier sesión en el repo tenga lo mismo. Lo personal va en `.claude/settings.local.json`, que no se sube.
 
@@ -112,3 +113,11 @@ Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que 
 - **Cómo:** «revisa el borrador de broken authentication con editorial-reviewer», o sin decir el post: toma el borrador más reciente.
 - **Solo lectura** (`Read`, `Glob`, `Grep`): devuelve un veredicto, los bloqueantes, las mejoras con la cita exacta y una propuesta, una tabla de frases con aire de IA y los cambios de SEO. Los cambios los aplicas tú o se los pides a Claude después.
 - **Complementos:** para una pasada más a fondo sobre el estilo, combínalo con la skill `humanizer` (plugin instalado a nivel de usuario, no en el repo).
+
+### `fact-checker`
+
+- **Para qué:** que no se publique nada falso. Los posts abren con incidentes reales y citan estándares (OWASP, CWE), valores por defecto y versiones, y un dato mal ahí resta credibilidad a todo el post.
+- **Cómo:** «comprueba los datos del borrador de broken authentication con fact-checker». Extrae las afirmaciones que se pueden comprobar (hechos con fecha o cifra, atribuciones, citas literales y valores técnicos con versión), abre primero la fuente enlazada y, si no basta, busca una fuente primaria.
+- **Resultado:** un resumen, los bloqueantes con la cita del post, la cita literal de la fuente y la corrección propuesta, y una tabla con un estado por afirmación: ✅ verificado, ❌ no cuadra, ⚠️ sin fuente, ❓ no verificable o 🔬 medición propia. Avisa también de los enlaces que redirigen o están rotos.
+- **Solo lectura** (`Read`, `Glob`, `Grep`, `WebFetch`, `WebSearch`). Ante la duda, marca ❓, nunca ✅.
+- **Probado con:** los primeros párrafos del post de BOLA (2027-01-01) con dos datos alterados a propósito («mayo de 2019» → «marzo de 2018» y «885 millones» → «120 millones»). Detectó los dos con la cita literal de KrebsOnSecurity. Revisó 16 afirmaciones (11 ✅, 4 ❌, 1 ⚠️). Además encontró en el texto original dos matices que conviene revisar (CWE-639 y la historia de IDOR en el OWASP Top 10) y un enlace de OWASP que redirige con un 308.

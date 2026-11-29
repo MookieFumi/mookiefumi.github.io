@@ -6,9 +6,9 @@ Orden: primero lo que evita errores publicados (datos y código), después serie
 
 ## Estado (2026-11-29)
 
-**Fases 1, 2 y 3 terminadas.** Todo está en la rama `chore/claude-code-automations`, **solo en local** (sin push ni PR). La rama reúne todo el trabajo, incluidas las dependencias, y no se fusiona hasta que Mookie lo diga. El detalle de cada pieza, con su prueba, está en [`claude-code.md`](claude-code.md), y el porqué de cada cambio, en el mensaje de su commit (`git log main..chore/claude-code-automations`).
+**Fases 1, 2 y 3 terminadas.** Llegaron a `main` en un único PR desde la rama `chore/claude-code-automations`, que también trajo la actualización de dependencias del PR #97 (cerrado). El detalle de cada pieza, con su prueba, está en [`claude-code.md`](claude-code.md), y el porqué de cada cambio, en los commits de esa rama, que siguen visibles en el PR aunque se fusionara con squash.
 
-**Para retomar:** cambia a la rama con `git switch chore/claude-code-automations` y empieza por lo pendiente de abajo, en este orden.
+**Para retomar:** crea una rama nueva desde `main` (por ejemplo, `chore/claude-code-fase-4`) y empieza por lo pendiente de abajo, en este orden. Marca cada casilla en el mismo commit que la resuelve.
 
 ### Decisiones pendientes de Mookie
 
@@ -31,7 +31,7 @@ Orden: primero lo que evita errores publicados (datos y código), después serie
 
 | | Tarea | Hecho cuando |
 | --- | --- | --- |
-| ☐ | Push y PR de `chore/claude-code-automations`, que lo reúne todo (incluidas las dependencias que iban en #97, ya cerrado), cuando Mookie lo diga | CI en verde y squash en `main` |
+| ☑ | PR de `chore/claude-code-automations`, que lo reúne todo (incluidas las dependencias que iban en #97, ya cerrado) | CI en verde y squash en `main` |
 | ☐ | Probar los hooks en una sesión real: editar `pnpm-lock.yaml`, `git mv` de un post publicado y un `topic` inexistente | Los tres se bloquean con su mensaje |
 
 ## Fase 1. Que no se publique nada falso

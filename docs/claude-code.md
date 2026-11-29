@@ -8,6 +8,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | context7 | Servidor MCP | `.mcp.json` |
 | `/new-post` | Skill | `.claude/skills/new-post/SKILL.md` |
 | `/diagram` | Skill | `.claude/skills/diagram/SKILL.md` |
+| Proteger ficheros generados | Hook `PreToolUse` | `.claude/hooks/protect-generated.mjs` |
 
 Los ficheros de `.claude/` y `.mcp.json` se versionan para que cualquier sesión en el repo tenga lo mismo. Lo personal va en `.claude/settings.local.json`, que no se sube.
 
@@ -43,3 +44,30 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
 - **Para qué:** juntar en un solo sitio el flujo de los diagramas, que hoy está repartido entre el README, `diagrams/render.sh` y tres familias de scripts: elegir el tipo (Mermaid, infografía o animado), numerarlo (`NN-nombre`), generar las versiones `-light` y `-dark`, y pegar el `<figure>` con `width`, `height` y un `alt` que describa de verdad el contenido.
 - **Cómo:** `/diagram flujo de refresh token --post 2027-01-05-broken-authentication-token-caducado`. Si el MCP de Playwright está activo y `pnpm dev` levantado, revisa el resultado en los dos temas.
 - **La podemos invocar los dos:** Claude puede usarla por su cuenta cuando un post necesita un diagrama. Solo puede ejecutar `render.sh` y los scripts de `diagrams/`.
+
+## Hooks
+
+Se declaran en `.claude/settings.json` y son scripts de Node en `.claude/hooks/` (Node ya hace falta para el blog, y así no dependen de `jq`). Los ejecuta Claude Code, no el modelo: se aplican aunque Claude «se olvide». Un hook que sale con código 2 bloquea la acción, y su mensaje de error le llega a Claude para que corrija el rumbo.
+
+Para probar uno sin abrir Claude Code, pásale por stdin el JSON que recibiría:
+
+```bash
+echo '{"tool_input":{"file_path":"pnpm-lock.yaml"}}' | CLAUDE_PROJECT_DIR=$PWD node .claude/hooks/protect-generated.mjs; echo $?
+```
+
+`/hooks` muestra los hooks activos. Para desactivarlos un momento en tu máquina, usa `"disableAllHooks": true` en `.claude/settings.local.json`.
+
+### Proteger ficheros generados
+
+- **Cuándo salta:** antes de `Edit`, `Write`, `MultiEdit` o `NotebookEdit`.
+- **Qué bloquea:**
+
+  | Ruta | Por qué | Qué hacer en su lugar |
+  | --- | --- | --- |
+  | `pnpm-lock.yaml` | Lo genera pnpm | Cambiar `package.json` y ejecutar `pnpm install` |
+  | `dist/` | Salida de `pnpm build` | Cambiar `src/` o `public/` |
+  | `.astro/` | Tipos generados por Astro | `pnpm check` o `pnpm dev` |
+  | `node_modules/` | Dependencias instaladas | Actualizar la dependencia |
+  | `public/img/diagrams/*-{light,dark}.svg` | Salida de los scripts de diagramas | Cambiar la fuente en `diagrams/` y regenerar (`/diagram`) |
+
+- **Límites:** solo mira las herramientas de edición. Un comando de shell (`pnpm install`, `render.sh`) puede regenerar estos ficheros, que es justo lo que se quiere. Si un JSON llega mal formado, el hook deja pasar la acción en vez de bloquear por un fallo propio.

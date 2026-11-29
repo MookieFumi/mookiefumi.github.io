@@ -6,6 +6,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | --- | --- | --- |
 | Playwright | Servidor MCP | `.mcp.json` |
 | context7 | Servidor MCP | `.mcp.json` |
+| `/new-post` | Skill | `.claude/skills/new-post/SKILL.md` |
 
 Los ficheros de `.claude/` y `.mcp.json` se versionan para que cualquier sesión en el repo tenga lo mismo. Lo personal va en `.claude/settings.local.json`, que no se sube.
 
@@ -24,3 +25,14 @@ Se declaran en `.mcp.json`, en la raíz. La primera vez que Claude Code abre el 
 - **Para qué:** consultar la documentación actual de las librerías del repo en lugar de la que recuerda el modelo. Astro 7 cambia a menudo (colecciones de contenido, loaders, `astro.config.mjs`), y lo mismo pasa con three.js, satori o las librerías de .NET de las que tratan los posts.
 - **Cómo:** añadir «usa context7» al pedir algo, por ejemplo «usa context7 y dime cómo declarar un loader `file()` con parser propio en Astro 7».
 - **Requisitos:** Node.js. Sin API key funciona con límites de uso; con una clave gratuita de context7.com se puede añadir `"env": { "CONTEXT7_API_KEY": "..." }` al servidor, pero **en `.claude/settings.local.json` o en el entorno**, nunca en `.mcp.json`, que se versiona.
+
+## Skills
+
+Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argumentos>`. Las que llevan `disable-model-invocation: true` solo se ejecutan cuando las pides tú; Claude no las lanza por su cuenta.
+
+### `/new-post`
+
+- **Para qué:** crear el borrador de un post con las reglas del repo ya aplicadas. Son las que más fallan a mano: el nombre `aaaa-mm-dd-slug` (que será la URL para siempre), un `topic` y una `series` que existan en `src/data/`, la `description` escrita para SEO, nada de `# Título` en el cuerpo y `published: false`.
+- **Cómo:** `/new-post HybridCache en .NET 10 --serie ef-core`, o con fecha: `/new-post Vertical slice --fecha 2027-01-12`. Deja un esqueleto con comentarios por sección, ejecuta `pnpm check` y dice qué falta.
+- **Solo la invocas tú** (`disable-model-invocation: true`): crear un post es una decisión editorial.
+- **Fuentes:** remite a `README.md` («Escribir un post») y a `docs/estrategia-editorial.md`. Si cambian esas reglas, actualiza también la skill.

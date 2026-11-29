@@ -18,7 +18,7 @@ A finales de junio de 2025, Ian Carroll y Sam Curry [revisaron McHire](https://i
 
 Con ids enteros consecutivos, el ataque es un bucle. Así que la tentación es cambiar los enteros por GUID y darlo por resuelto. entry-hub ya usa GUID desde el principio, generados con `Guid.CreateVersion7()`. Aun así, sin la comprobación del post anterior, cualquier empleado podía leer y cancelar las reservas de los demás.
 
-Todas las fuentes coinciden en que un id difícil de adivinar ayuda pero no basta. El propio [OWASP API1:2023](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) recomienda preferir valores aleatorios e impredecibles como GUID, pero como medida adicional a la comprobación de autorización, no en su lugar. La [guía de OWASP para prevenir IDOR](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html) lo dice sin rodeos:
+Todas las fuentes coinciden en que un id difícil de adivinar ayuda pero no basta. El propio [OWASP API1:2023](https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/) recomienda preferir valores aleatorios e impredecibles como GUID, pero como medida adicional a la comprobación de autorización, no en su lugar. La [guía de OWASP para prevenir IDOR](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html) lo dice sin rodeos:
 
 > If attackers obtain URLs for unauthorized objects, the application should still block their access attempts.
 

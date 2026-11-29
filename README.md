@@ -11,17 +11,21 @@ pnpm install    # instala las dependencias
 pnpm dev        # servidor de desarrollo en http://localhost:4321, recarga al guardar
 pnpm build      # genera el sitio estático en dist/
 pnpm preview    # sirve dist/ para revisarlo tal como se publicará
-pnpm check      # valida los tipos y el front matter de todos los posts
+pnpm check      # valida los tipos, el front matter y las referencias (topic, series) de todos los posts
 ```
 
 Antes de subir cambios, ejecuta `pnpm check` y `pnpm build`. Es lo mismo que hace el workflow en cada pull request.
+
+## Trabajar con Claude Code
+
+El repo incluye skills (`/new-post`, `/diagram`), un subagente de revisión editorial, hooks que protegen los posts publicados y los ficheros generados, y servidores MCP (Playwright y context7). El proceso completo, de la idea a la publicación, con ramas, commits, merge con squash y actualización de dependencias, está en [`docs/flujo-de-trabajo.md`](docs/flujo-de-trabajo.md). El detalle de cada automatización está en [`docs/claude-code.md`](docs/claude-code.md).
 
 ## Cómo funciona Astro en este repo
 
 Astro genera HTML estático en el build y no envía JavaScript al navegador salvo que un componente lo pida. Las piezas que importan:
 
 - **Rutas.** Cada fichero de `src/pages/` es una URL. `[slug].astro` genera una página por post a partir de la colección, y `page[num]/index.astro` genera la paginación (`/page2/`, `/page3/`…). Con `build.format: 'preserve'` los posts salen como `slug.html`, así que se sirven en `/aaaa-mm-dd-slug`, sin barra final.
-- **Colecciones de contenido.** `src/content.config.ts` define tres colecciones: `posts` (los ficheros de `src/content/posts/`), `topics` y `resources` (los YAML de `src/data/`). Cada una tiene un esquema: si un post tiene un campo mal o un `topic` que no existe, `pnpm check` y `pnpm build` fallan y dicen qué fichero es.
+- **Colecciones de contenido.** `src/content.config.ts` define cuatro colecciones: `posts` (los ficheros de `src/content/posts/`), `topics`, `series` y `resources` (los YAML de `src/data/`). Cada una tiene un esquema: si un post tiene un campo mal, `pnpm check` y `pnpm build` fallan y dicen qué fichero es. Las referencias rotas (un `topic`, una `series` o un `canonicalPost` que no existe) son la excepción: Astro solo las registra como `[ERROR]` y termina bien, así que las comprueba `scripts/check-content-refs.mjs`, que forma parte de `pnpm check`.
 - **Componentes y layouts.** Los ficheros `.astro` tienen una parte de código entre `---` (se ejecuta solo en el build) y una plantilla HTML con expresiones `{...}`. Los layouts de `src/layouts/` envuelven las páginas y los componentes de `src/components/` se reutilizan entre ellas.
 - **Ficheros estáticos.** Lo que hay en `public/` se copia tal cual a la raíz del sitio: `public/images/foo.png` se sirve en `/images/foo.png`.
 - **Código.** Los bloques de código se resaltan en el build con Shiki y el tema de `src/lib/shiki.mjs`. No hace falta ningún CSS ni script extra.
@@ -141,8 +145,8 @@ Si un diagrama merece movimiento, se dibuja a mano como SVG con animación (SMIL
 | Ruta | Contenido |
 | --- | --- |
 | `src/content/posts/` | Los artículos |
-| `src/content.config.ts` | Esquema de los posts, temas y recursos |
-| `src/data/` | Temas (`topics.yml`) y enlaces de `/resources` (`resources.yml`) |
+| `src/content.config.ts` | Esquema de los posts, temas, series y recursos |
+| `src/data/` | Temas (`topics.yml`), series (`series.yml`) y enlaces de `/resources` (`resources.yml`) |
 | `src/pages/` | Rutas del sitio: portada, paginación, posts, temas, recursos, sobre mí, 404 y RSS |
 | `src/layouts/`, `src/components/` | Plantillas del sitio |
 | `src/lib/` | Fechas, tiempo de lectura, extractos y resaltado de código (Shiki) |
@@ -151,10 +155,13 @@ Si un diagrama merece movimiento, se dibuja a mano como SVG con animación (SMIL
 | `public/css/tokens.css` | Colores y tipografías (modo claro y oscuro) |
 | `public/js/site.js` | Modo oscuro y botón de copiar código |
 | `diagrams/` | Fuentes Mermaid, temas de color y scripts de renderizado |
+| `scripts/` | Validaciones del CI: referencias del contenido (`check-content-refs.mjs`) y enlaces internos (`check-links.mjs`) |
+| `docs/` | Flujo de trabajo, automatizaciones de Claude Code, estrategia editorial y Cloudflare |
+| `.claude/`, `.mcp.json` | Skills, subagentes, hooks y servidores MCP de Claude Code |
 
 ## Publicar
 
-Cada push a `master` construye el sitio y lo publica en GitHub Pages con `.github/workflows/deploy.yml`. En las pull requests el workflow solo construye, así que un error en un post se ve antes de fusionar.
+Cada push a `main` construye el sitio y lo publica en GitHub Pages con `.github/workflows/deploy.yml`. En las pull requests el workflow solo construye, así que un error en un post se ve antes de fusionar.
 
 Para actualizar Astro y sus paquetes, usa `pnpm up --latest` y luego `pnpm check` y `pnpm build`. Antes de subir de versión mayor, lee la guía de actualización de [Astro](https://docs.astro.build/en/upgrade-astro/).
 

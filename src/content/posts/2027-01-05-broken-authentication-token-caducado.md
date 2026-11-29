@@ -14,7 +14,7 @@ Si a una empresa que vive de la autenticación se le coló un camino así, a cua
 
 ## Qué es API2 y qué parte le toca a tu API
 
-El segundo riesgo del [OWASP API Security Top 10](https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/) de 2023 es *Broken Authentication*. OWASP lo califica de fácil de explotar y de común, con un impacto grave: quien lo aprovecha puede hacerse con cuentas ajenas, y el sistema difícilmente distingue sus acciones de las del usuario legítimo.
+El segundo riesgo del [OWASP API Security Top 10](https://api-security.owasp.org/editions/2023/en/0xa2-broken-authentication/) de 2023 es *Broken Authentication*. OWASP lo califica de fácil de explotar y de común, con un impacto grave: quien lo aprovecha puede hacerse con cuentas ajenas, y el sistema difícilmente distingue sus acciones de las del usuario legítimo.
 
 La lista de síntomas es larga. Una parte va de contraseñas y del login: credential stuffing, fuerza bruta sin bloqueo, contraseñas débiles o mal guardadas. Si delegas el login en un proveedor de identidad (Entra ID, Keycloak, Auth0...), esa parte es suya. Lo que queda en tu API son estos puntos de la misma lista:
 
@@ -27,11 +27,13 @@ En el apartado de prevención, OWASP pide entender qué hace cada mecanismo de a
 
 En este post me quedo con lo que le toca a la API. Con la forma de autenticar que usa [entry-hub](https://github.com/mookie-studio/entry-hub), la API de reservas de esta serie, eso es validar bien los JWT.
 
+En el [post sobre BOLA](/2027-01-01-bola-tu-api-sabe-quien-eres-pero-no-que-es-tuyo) la API ya sabía quién eras y el fallo estaba en lo que te dejaba tocar. Aquí el problema va un paso antes: que la API sepa de verdad quién eres.
+
 ## Qué valida JwtBearer por defecto
 
 La [documentación de ASP.NET Core](https://learn.microsoft.com/aspnet/core/security/authentication/configure-jwt-bearer-authentication) dice que una API tiene que validar del todo los tokens: la firma, el emisor (`iss`), la audiencia (`aud`) y la caducidad. Si algo de eso falla, la respuesta tiene que ser un `401`.
 
-`AddJwtBearer` hace las cuatro cosas sin que se lo pidas. En entry-hub la configuración sale del apartado `Authentication:Schemes:Bearer`, que es donde la deja `dotnet user-jwts`:
+`AddJwtBearer` hace las cuatro cosas sin que se lo pidas. En entry-hub la configuración sale del apartado `Authentication:Schemes:Bearer`, que es donde la deja [`dotnet user-jwts`, la herramienta del SDK para crear tokens de desarrollo](/2026-09-26-openapi-autenticacion-scalar#lo-justo-de-la-autenticación-de-entry-hub):
 
 ```csharp
 services
@@ -45,6 +47,8 @@ services
 ```
 
 El emisor válido, las audiencias y la clave de firma vienen de configuración. Con eso, un token sin firma, firmado con otra clave, para otra audiencia o de otro emisor recibe un `401`.
+
+[`MapInboundClaims = false`](https://learn.microsoft.com/dotnet/api/microsoft.aspnetcore.authentication.jwtbearer.jwtbeareroptions.mapinboundclaims) deja los claims del token con el nombre que traen. Sin esa línea, ASP.NET Core renombra `sub` a `ClaimTypes.NameIdentifier` (`http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier`), y la comprobación de propietario de BOLA, que lee `FindFirstValue("sub")`, no encontraría nada.
 
 La caducidad tiene un matiz. `TokenValidationParameters` tiene una propiedad `ClockSkew`, el margen que se concede por si los relojes del proveedor de identidad y de la API no van sincronizados. Su valor por defecto, `TokenValidationParameters.DefaultClockSkew`, es de 300 segundos. Un token que caducó hace cuatro minutos sigue siendo válido.
 
@@ -69,13 +73,13 @@ options.TokenValidationParameters.ValidateAudience = false;
 options.TokenValidationParameters.ValidateIssuer = false;
 ```
 
-Con esas dos líneas, la API acepta cualquier token firmado con una clave en la que confíe, aunque se emitiera para otra API o desde otro emisor. Si tus entornos o tus APIs comparten clave de firma, un token emitido para una sirve en las demás, porque la audiencia era lo único que decía "este token es para mí".
+Con esas dos líneas, la API acepta cualquier token firmado con una clave en la que confíe, aunque se emitiera para otra API o desde otro emisor. Si tus entornos o tus APIs comparten clave de firma, un token emitido para una sirve en las demás, porque [la audiencia](/2026-08-17-oauth-oidc-keycloak-entra-id#por-qué-la-audiencia-es-crítica) era lo único que decía "este token es para mí".
 
-Lo mismo vale para la firma. Si un test o una prueba en local te pide aceptar tokens sin firmar, haz que el test genere tokens firmados con una clave de prueba, como hace entry-hub, en lugar de abrir la validación.
+Lo mismo vale para la firma. Si un test o una prueba en local te pide aceptar tokens sin firmar, haz que el test genere [tokens firmados con una clave de prueba](/2026-10-09-tests-sistema-aspire#tokens-para-una-api-que-corre-en-otro-proceso), como hace entry-hub, en lugar de abrir la validación.
 
 ## Tokens en la URL
 
-entry-hub tiene un endpoint de Server-Sent Events, `GET /api/v1/rooms/{id}/occupancy`, que emite cada pocos segundos si una sala está libre u ocupada. En un navegador, lo natural sería consumirlo con `EventSource`. El problema es que [la API de Server-Sent Events del navegador no deja poner cabeceras](https://learn.microsoft.com/aspnet/core/signalr/authn-and-authz), así que el token no puede ir en `Authorization`.
+entry-hub tiene un [endpoint de Server-Sent Events](/2026-09-29-server-sent-events-minimal-apis), `GET /api/v1/rooms/{id}/occupancy`, que emite cada pocos segundos si una sala está libre u ocupada. En un navegador, lo natural sería consumirlo con `EventSource`. El problema es que [la API de Server-Sent Events del navegador no deja poner cabeceras](https://learn.microsoft.com/aspnet/core/signalr/authn-and-authz), así que el token no puede ir en `Authorization`.
 
 La salida rápida es aceptar el token en la query string. SignalR lo hace con `access_token` precisamente por esa limitación. Pero la propia [documentación de SignalR](https://learn.microsoft.com/aspnet/core/signalr/security#access-token-logging) avisa de que muchos servidores guardan la URL de cada petición en sus logs, y que ASP.NET Core lo hace por defecto, query string incluida:
 
@@ -169,4 +173,4 @@ Si alguien hace ese "arreglo" algún día, el PR no pasa.
 - Las API keys identifican aplicaciones, no usuarios.
 - Un test que manda tokens inválidos y exige `401` evita que alguien rompa la validación sin darse cuenta.
 
-Los tests están en [entry-hub](https://github.com/mookie-studio/entry-hub).
+Los tests están en [entry-hub](https://github.com/mookie-studio/entry-hub). El siguiente riesgo de la lista es [*Broken Object Property Level Authorization*](https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/) (API3): la API ya comprueba que el objeto es tuyo, pero te devuelve campos que no deberías ver o te deja cambiar otros que no deberías tocar.

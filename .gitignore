@@ -11,3 +11,6 @@ ehthumbs.db
 node_modules
 dist
 .astro
+
+# Search Console exports (CSV with data from the Search Console account; only the reports in docs/seo/ are versioned)
+.search-console

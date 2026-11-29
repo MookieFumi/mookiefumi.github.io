@@ -17,7 +17,7 @@ Orden: primero lo que evita errores publicados (datos y código), después serie
 | | Pieza | Tipo | Qué hace | Hecho cuando |
 | --- | --- | --- | --- | --- |
 | ☑ | `fact-checker` | Subagente (Read, Grep, WebSearch, WebFetch) | Verifica cada cifra, fecha, cita y versión del post contra su fuente enlazada, y marca lo que no tiene fuente o no cuadra | Detecta un dato alterado a propósito en un post de prueba |
-| ☐ | `code-sample-verifier` | Subagente (Read, Bash) | Extrae los bloques `csharp` y los compila en un proyecto temporal o contra `entry-hub`, y avisa de APIs obsoletas | Un post con un error de compilación provocado lo detecta |
+| ☑ | `code-sample-verifier` | Subagente (Read, Bash) | Extrae los bloques `csharp` y los compila en un proyecto temporal o contra `entry-hub`, y avisa de APIs obsoletas | Un post con un error de compilación provocado lo detecta |
 | ☐ | `/publish-post` | Skill, solo la invocas tú | Lista de comprobación (editorial-reviewer y fact-checker pasados), `published: true`, check, build y links, y el borrador de LinkedIn en Typefully sin programar | Publicar un post es un solo comando y no programa nada |
 
 ## Fase 2. Series y SEO

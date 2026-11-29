@@ -14,6 +14,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | Validar al terminar el turno | Hooks `PostToolUse` + `Stop` | `.claude/hooks/astro-check.mjs` |
 | `editorial-reviewer` | Subagente | `.claude/agents/editorial-reviewer.md` |
 | `fact-checker` | Subagente | `.claude/agents/fact-checker.md` |
+| `code-sample-verifier` | Subagente + script | `.claude/agents/code-sample-verifier.md`, `.claude/scripts/extract-code-blocks.mjs` |
 
 Los ficheros de `.claude/` y `.mcp.json` se versionan para que cualquier sesión en el repo tenga lo mismo. Lo personal va en `.claude/settings.local.json`, que no se sube.
 
@@ -121,3 +122,15 @@ Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que 
 - **Resultado:** un resumen, los bloqueantes con la cita del post, la cita literal de la fuente y la corrección propuesta, y una tabla con un estado por afirmación: ✅ verificado, ❌ no cuadra, ⚠️ sin fuente, ❓ no verificable o 🔬 medición propia. Avisa también de los enlaces que redirigen o están rotos.
 - **Solo lectura** (`Read`, `Glob`, `Grep`, `WebFetch`, `WebSearch`). Ante la duda, marca ❓, nunca ✅.
 - **Probado con:** los primeros párrafos del post de BOLA (2027-01-01) con dos datos alterados a propósito («mayo de 2019» → «marzo de 2018» y «885 millones» → «120 millones»). Detectó los dos con la cita literal de KrebsOnSecurity. Revisó 16 afirmaciones (11 ✅, 4 ❌, 1 ⚠️). Además encontró en el texto original dos matices que conviene revisar (CWE-639 y la historia de IDOR en el OWASP Top 10) y un enlace de OWASP que redirige con un 308.
+
+### `code-sample-verifier`
+
+- **Para qué:** que los ejemplos de C# de un post compilen con el SDK actual, no usen APIs obsoletas y, cuando el post dice que vienen de [entry-hub](https://github.com/mookie-studio/entry-hub), coincidan con el repo.
+- **Cómo:** «verifica el código del post de broken authentication con code-sample-verifier».
+  1. `.claude/scripts/extract-code-blocks.mjs` extrae los bloques `csharp` a ficheros numerados, con la línea del post en la que empieza cada uno. Es determinista y se puede usar a mano: `node .claude/scripts/extract-code-blocks.mjs <post> <dir> [lenguaje|all]`.
+  2. El subagente clasifica cada bloque (compilable, fragmento envolvible o ilustrativo), envuelve los fragmentos **sin tocar su contenido** y los compila en un proyecto `net10.0` temporal con `-warnaserror:CS0618,CS0612` para detectar APIs obsoletas.
+  3. Si el post cita entry-hub, lo clona (`--depth 1`) y compara cada bloque con el código real.
+- **Resultado:** un resumen con la versión del SDK, los bloqueantes con el error literal del compilador y la corrección propuesta, una tabla por bloque (✅ compila, ❌ no compila, ⚠️ obsoleta, 📝 ilustrativo) con su estado frente a entry-hub, y los envoltorios y stubs usados para poder reproducirlo.
+- **No edita el repo:** trabaja en un directorio de `mktemp` y da su ruta al final.
+- **Requisitos:** el SDK de .NET (`dotnet --list-sdks`) y acceso a GitHub para clonar entry-hub.
+- **Probado con:** el post de Broken Authentication (2027-01-05), con `MapInboundClaims` cambiado a propósito por `MapInboundClaim`. Detectó el `CS1061` en el bloque 1 (línea 37), propuso la corrección y comprobó que compilaba. Los otros 3 bloques compilan, y los bloques 2 y 4 coinciden literalmente con `SecurityExtensions.cs` y `TokenValidationTests.cs` de entry-hub (commit `c41524c`). De esa prueba salió la regla de fijar la versión mayor de los paquetes: JwtBearer 11.0.0 ya exige net11.0.

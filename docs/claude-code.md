@@ -15,6 +15,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | Validar al terminar el turno | Hooks `PostToolUse` + `Stop` | `.claude/hooks/astro-check.mjs` |
 | `editorial-reviewer` | Subagente | `.claude/agents/editorial-reviewer.md` |
 | `fact-checker` | Subagente | `.claude/agents/fact-checker.md` |
+| `seo-linker` | Subagente + script | `.claude/agents/seo-linker.md`, `.claude/scripts/posts-index.mjs` |
 | `code-sample-verifier` | Subagente + script | `.claude/agents/code-sample-verifier.md`, `.claude/scripts/extract-code-blocks.mjs` |
 
 Los ficheros de `.claude/` y `.mcp.json` se versionan para que cualquier sesión en el repo tenga lo mismo. Lo personal va en `.claude/settings.local.json`, que no se sube.
@@ -147,3 +148,15 @@ Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que 
 - **No edita el repo:** trabaja en un directorio de `mktemp` y da su ruta al final.
 - **Requisitos:** el SDK de .NET (`dotnet --list-sdks`) y acceso a GitHub para clonar entry-hub.
 - **Probado con:** el post de Broken Authentication (2027-01-05), con `MapInboundClaims` cambiado a propósito por `MapInboundClaim`. Detectó el `CS1061` en el bloque 1 (línea 37), propuso la corrección y comprobó que compilaba. Los otros 3 bloques compilan, y los bloques 2 y 4 coinciden literalmente con `SecurityExtensions.cs` y `TokenValidationTests.cs` de entry-hub (commit `c41524c`). De esa prueba salió la regla de fijar la versión mayor de los paquetes: JwtBearer 11.0.0 ya exige net11.0.
+
+### `seo-linker`
+
+- **Para qué:** el enlazado interno dentro del texto, que es lo que le dice a Google que el blog cubre un tema a fondo (estrategia editorial, «Idea central»). El 2026-11-29, 58 de los 98 posts no enlazaban a ningún otro. La caja de la serie y los posts relacionados ya los pone el layout; este subagente se ocupa de los enlaces en contexto.
+- **Cómo:**
+  - **Modo post:** «propón enlaces para el borrador de broken authentication con seo-linker». Devuelve enlaces de salida hacia posts publicados y de entrada desde posts publicados.
+  - **Modo auditoría:** «audita la serie ef-core con seo-linker». Revisa los posts sin enlaces de entrada o de salida.
+- **`.claude/scripts/posts-index.mjs`:** un índice de todos los posts (id, estado, idioma, tema, serie, enlaces recibidos y enlaces que salen, palabras, título y resumen; con `--json`, también los encabezados). Admite `--series <id>` y `--topic <id>`, y también lo usa `series-continuity`. Se puede usar a mano.
+- **Resultado:** tablas con la **frase literal actual** y la misma frase con el enlace, listas para buscar y sustituir, el destino y el porqué, más los candidatos descartados con su motivo.
+- **Reglas que aplica:** solo destinos publicados y del mismo idioma, un enlace por destino, en la primera mención natural, con un texto descriptivo, rutas `/slug` sin barra final, anclas comprobadas en `dist/` y los enlaces de entrada hacia un borrador marcados para aplicar el día que se publique.
+- **Solo lectura**, salvo que ejecuta el script del índice y `grep`.
+- **Probado con:** el borrador de Broken Authentication (2027-01-05, con 1 enlace de entrada y 1 de salida). Propuso 4 enlaces de salida (Scalar y `user-jwts`, la audiencia en el post de OAuth, los tokens de test de Aspire y el endpoint de SSE) y 3 de entrada desde posts publicados, todos con su sección exacta. Descartó con motivo los posts de BOLA (borradores y ya en la caja de la serie) y un segundo enlace al mismo destino. Las 4 anclas con tilde que propuso existen en el HTML. De la prueba salieron las reglas de comprobar anclas (`check-links.mjs` no lo hace) y de aplicar los enlaces de entrada el día de la publicación.

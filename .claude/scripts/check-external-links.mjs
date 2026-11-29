@@ -33,6 +33,16 @@ async function check(url) {
   return res;
 }
 
+// Redirects that keep the same page are not worth reporting: a locale segment added by the
+// site (learn.microsoft.com/x -> /en-us/x, which the blog avoids on purpose), a dropped
+// #fragment (servers never see it) or a trailing slash.
+const samePage = (u) =>
+  u
+    .replace(/#.*$/, '')
+    .replace(/^(https?:\/\/[^/]+)\/[a-z]{2}-[a-z]{2}(?=\/)/i, '$1')
+    .replace(/\/$/, '')
+    .toLowerCase();
+
 const seen = new Map();
 for (const { line, url } of links) {
   if (SITE.test(url)) {
@@ -50,6 +60,6 @@ for (const { line, url } of links) {
   }
   const { status, final } = await seen.get(url);
   const kind =
-    status === 'error' ? 'error' : status >= 400 ? 'broken' : final && final.replace(/\/$/, '') !== url.replace(/\/$/, '') ? 'redirect' : 'ok';
+    status === 'error' ? 'error' : status >= 400 ? 'broken' : final && samePage(final) !== samePage(url) ? 'redirect' : 'ok';
   console.log([line, kind, status, url, kind === 'redirect' || kind === 'error' ? final : ''].join('\t'));
 }

@@ -11,6 +11,7 @@ Qué hay configurado para trabajar en este repo con Claude Code, por qué existe
 | `/diagram` | Skill | `.claude/skills/diagram/SKILL.md` |
 | `/publish-post` | Skill | `.claude/skills/publish-post/SKILL.md` |
 | `/series-new` | Skill | `.claude/skills/series-new/SKILL.md` |
+| `/update-post` | Skill + script | `.claude/skills/update-post/SKILL.md`, `.claude/scripts/check-external-links.mjs` |
 | Proteger ficheros generados | Hook `PreToolUse` | `.claude/hooks/protect-generated.mjs` |
 | Proteger posts publicados | Hook `PreToolUse` | `.claude/hooks/protect-published-posts.mjs` |
 | Validar al terminar el turno | Hooks `PostToolUse` + `Stop` | `.claude/hooks/astro-check.mjs` |
@@ -83,6 +84,31 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
   - «Plataforma .NET»: propuso la serie `dotnet-10`, un plan de 4 posts, enlaces a 3 posts publicados y el aviso de que .NET 11 ya habrá salido.
 
   La prueba encontró cinco ambigüedades, corregidas en este mismo commit. La principal: el calendario real publica **cada 2 días** (51 de 64 intervalos desde septiembre de 2026) y la estrategia dice uno por semana. Por eso ni esta skill ni `/new-post` eligen el ritmo por su cuenta.
+
+### `/update-post`
+
+- **Para qué:** retocar un post publicado sin romper su URL y sin abusar de `updated`.
+- **Cómo:** `/update-post sqlite emulador ios` (solo auditoría) o `/update-post https en webapi -- arreglar enlaces` (con alcance; lo que va después de ` -- `).
+  1. Comprueba que el post está publicado y la rama. Si el post tiene `noindex`, lo dice.
+  2. **Auditoría:**
+     - enlaces con `.claude/scripts/check-external-links.mjs`;
+     - versiones y APIs, contrastadas con context7, Microsoft Learn o la documentación oficial;
+     - código con `code-sample-verifier` y datos con `fact-checker`, solo si el cambio les afecta.
+  3. Sin alcance, **para y pide qué se aplica**.
+- **Reglas:**
+  - cambios mínimos y sin cambiar la voz del post;
+  - los posts de tecnología retirada no se reescriben: se les añade un aviso `> **Nota (fecha):** …` al principio, con el visto bueno de Mookie;
+  - **`updated` solo si cambia el contenido** (explicación, código, datos o aviso), nunca por enlaces o erratas, porque va al `lastmod` del sitemap y al `dateModified`;
+  - commits `fix(posts)` para errores y `docs(posts)` para mejoras.
+- **`check-external-links.mjs`:** `node .claude/scripts/check-external-links.mjs <post>` devuelve una línea por enlace (`ok`, `redirect` con su URL final, `broken`, `error` o `absolute-internal`, con su versión relativa). Ignora los bloques de código. Se puede usar a mano.
+- **Solo la invocas tú.**
+- **Probado en seco** (pasos 1 y 2) con «Extraer BBDD SQLite de emulador iOS» (2018). Encontró:
+  - el enlace interno absoluto `http://mookiefumi.com/…`;
+  - que Xamarin.Forms está retirado desde el 1 de mayo de 2024 (Microsoft Learn), con el aviso propuesto;
+  - el cambio de `SpecialFolder.Personal` en .NET 8;
+  - erratas («XCode → Windows», «debebería», «alchivo»).
+
+  Decidió bien no compilar el código de Xamarin, y señaló como «de memoria» lo que no pudo contrastar. Corregidas en este commit sus cuatro ambigüedades: el separador ` -- ` para el alcance, qué hacer en la rama de otro trabajo, evaluar el código y los datos contra las propuestas de la auditoría, y Microsoft Learn como alternativa a context7. El post no se ha tocado.
 
 ## Hooks
 

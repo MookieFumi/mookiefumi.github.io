@@ -5,7 +5,7 @@ description: "Multitarget de un paquete NuGet en .NET: TargetFrameworks, #if, de
 date: 2026-11-30
 topic: dotnet
 series: gobernanza-dotnet
-published: false
+published: true
 ---
 
 Tienes una librería interna, el cliente de la API de reservas de salas, y la usan tres equipos. Uno ya está en .NET 10. Otro sigue en .NET 8, [sin soporte desde el 10 de noviembre](https://learn.microsoft.com/lifecycle/end-of-support/end-of-support-2026), y no migrará hasta el trimestre que viene. Y hay un servicio viejo en .NET Framework 4.8 que nadie quiere tocar.

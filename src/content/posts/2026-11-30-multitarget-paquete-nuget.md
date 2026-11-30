@@ -5,7 +5,7 @@ description: "Multitarget de un paquete NuGet en .NET: TargetFrameworks, #if, de
 date: 2026-11-30
 topic: dotnet
 series: gobernanza-dotnet
-published: true
+published: false
 ---
 
 Tienes una librería interna, el cliente de la API de reservas de salas, y la usan tres equipos. Uno ya está en .NET 10. Otro sigue en .NET 8, [sin soporte desde el 10 de noviembre](https://learn.microsoft.com/lifecycle/end-of-support/end-of-support-2026), y no migrará hasta el trimestre que viene. Y hay un servicio viejo en .NET Framework 4.8 que nadie quiere tocar.
@@ -26,7 +26,7 @@ Todo empieza con una letra. `<TargetFramework>` compila para un framework; `<Tar
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <PackageId>Reservas.Cliente</PackageId>
+    <PackageId>Bookings.Client</PackageId>
   </PropertyGroup>
 
 </Project>
@@ -35,9 +35,9 @@ Todo empieza con una letra. `<TargetFramework>` compila para un framework; `<Tar
 `dotnet build -c Release` compila el proyecto tres veces, una por framework, en `bin/Release/net10.0/`, `bin/Release/net8.0/` y `bin/Release/netstandard2.0/`. `dotnet pack` mete cada resultado en su carpeta `lib/`:
 
 ```text
-lib/net10.0/Reservas.Cliente.dll
-lib/net8.0/Reservas.Cliente.dll
-lib/netstandard2.0/Reservas.Cliente.dll
+lib/net10.0/Bookings.Client.dll
+lib/net8.0/Bookings.Client.dll
+lib/netstandard2.0/Bookings.Client.dll
 ```
 
 Al instalarlo, NuGet elige la carpeta [compatible más cercana](https://learn.microsoft.com/dotnet/standard/library-guidance/nuget-package-compatibility-rules) al framework del consumidor: una app en .NET 9 recibe la de `net8.0` y una de .NET Framework 4.8 la de `netstandard2.0`. Para no esperar a las tres compilaciones mientras desarrollas, `dotnet build -f net10.0` compila solo una.
@@ -55,31 +55,31 @@ En el catálogo de salas, el conjunto de salas es un `FrozenSet` donde viene de 
 using System.Collections.Frozen;
 #endif
 
-public sealed class CatalogoSalas
+public sealed class RoomCatalog
 {
 #if NET8_0_OR_GREATER
-    private readonly FrozenSet<string> _salas;
+    private readonly FrozenSet<string> _rooms;
 #else
-    private readonly HashSet<string> _salas;
+    private readonly HashSet<string> _rooms;
 #endif
 
-    public CatalogoSalas(IEnumerable<string> salas)
+    public RoomCatalog(IEnumerable<string> rooms)
     {
 #if NET8_0_OR_GREATER
-        _salas = salas.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+        _rooms = rooms.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 #else
-        _salas = new HashSet<string>(salas, StringComparer.OrdinalIgnoreCase);
+        _rooms = new HashSet<string>(rooms, StringComparer.OrdinalIgnoreCase);
 #endif
     }
 
-    public bool Existe(string sala) => _salas.Contains(sala);
+    public bool Exists(string room) => _rooms.Contains(room);
 
-    public bool EstaLibre(string sala, DateTime dia) =>
-        Existe(sala) && dia.DayOfWeek != DayOfWeek.Sunday;
+    public bool IsFree(string room, DateTime day) =>
+        Exists(room) && day.DayOfWeek != DayOfWeek.Sunday;
 
 #if NET8_0_OR_GREATER
-    public bool EstaLibre(string sala, DateOnly dia) =>
-        EstaLibre(sala, dia.ToDateTime(TimeOnly.MinValue));
+    public bool IsFree(string room, DateOnly day) =>
+        IsFree(room, day.ToDateTime(TimeOnly.MinValue));
 #endif
 }
 ```
@@ -90,7 +90,7 @@ Mantén los `#if` pequeños. Si una clase empieza a tener más ramas que código
 
 ## Dependencias solo donde hacen falta
 
-El catálogo tiene también un método `SalasLibresAsync` que devuelve un `IAsyncEnumerable<string>`. En .NET 8 y 10 viene de serie; en `netstandard2.0` necesita el paquete `Microsoft.Bcl.AsyncInterfaces`. La referencia lleva una condición:
+El catálogo tiene también un método `FreeRoomsAsync` que devuelve un `IAsyncEnumerable<string>`. En .NET 8 y 10 viene de serie; en `netstandard2.0` necesita el paquete `Microsoft.Bcl.AsyncInterfaces`. La referencia lleva una condición:
 
 ```xml
 <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
@@ -133,13 +133,13 @@ Que compile no quiere decir que el paquete esté bien. El error típico del mult
 
 ```csharp
 #if NET8_0_OR_GREATER
-    public bool EstaLibre(string sala, DateOnly dia) => Existe(sala);
+    public bool IsFree(string room, DateOnly day) => Exists(room);
 #else
-    public bool EstaLibre(string sala, DateTime dia) => Existe(sala);
+    public bool IsFree(string room, DateTime day) => Exists(room);
 #endif
 ```
 
-Compila en los tres frameworks. Pero una librería compilada contra `netstandard2.0` que llama a `EstaLibre(string, DateTime)`, dentro de una app de .NET 10, recibe el ensamblado de `net10.0`, donde ese método no existe: `MissingMethodException` en producción.
+Compila en los tres frameworks. Pero una librería compilada contra `netstandard2.0` que llama a `IsFree(string, DateTime)`, dentro de una app de .NET 10, recibe el ensamblado de `net10.0`, donde ese método no existe: `MissingMethodException` en producción.
 
 La validación de paquetes del SDK lo detecta al empaquetar. Basta una propiedad:
 
@@ -150,8 +150,8 @@ La validación de paquetes del SDK lo detecta al empaquetar. Basta una propiedad
 Y `dotnet pack` falla:
 
 ```text
-error CP0002: Member 'bool Reservas.Cliente.CatalogoSalas.EstaLibre(string, System.DateTime)'
-exists on lib/netstandard2.0/Reservas.Cliente.dll but not on lib/net8.0/Reservas.Cliente.dll
+error CP0002: Member 'bool Bookings.Client.RoomCatalog.IsFree(string, System.DateTime)'
+exists on lib/netstandard2.0/Bookings.Client.dll but not on lib/net8.0/Bookings.Client.dll
 ```
 
 Si además añades `<PackageValidationBaselineVersion>` con la última versión publicada, compara el paquete con ella: [detecta cambios incompatibles](https://learn.microsoft.com/dotnet/fundamentals/apicompat/package-validation/baseline-version-validator) y frameworks que has dejado de incluir.

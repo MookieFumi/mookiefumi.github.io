@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] The title follows Conventional Commits and the title and description are in English, with no references to Claude.
+- [ ] The title follows Conventional Commits and the title and description are in English, with no mention of Claude, any other AI or similar (no names, session links or "generated with" footers).
 - [ ] The branch is named `<type>/<description>`, not `main`.
 - [ ] `pnpm check`, `pnpm build` and `node scripts/check-links.mjs` pass.
 - [ ] Posts and `docs/` are in Spanish; code samples, identifiers, names and code/config comments are in English.

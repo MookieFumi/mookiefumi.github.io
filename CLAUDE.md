@@ -24,6 +24,7 @@ Blog técnico de Mookie en español (Astro 7, pnpm, GitHub Pages detrás de Clou
 - Los posts y `docs/` van en español.
 - El código de los ejemplos, los identificadores, los nombres (proyectos, clases, ficheros, ramas) y los comentarios de los ficheros de código y de configuración van en inglés.
 - Los commits y todo el contenido de los PRs (título, descripción, comentarios) van en inglés, sin referencias a Claude.
+- Los PRs (título, descripción y comentarios) no mencionan a Claude, a otra IA ni nada similar: ni nombres, ni enlaces a sesiones, ni pies como «Generated with…». Solo se mantiene el bloque «Requested by» que añade la plataforma.
 
 ## Escribir posts
 

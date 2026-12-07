@@ -12,20 +12,20 @@ Este blog tiene 99 ficheros en `src/content/posts/`. Solo 60 están publicados y
 
 Quería otra cosa: escribir la pregunta, recibir una respuesta corta y ver de qué post sale. Y, sobre todo, que cuando el blog no sabe algo diga «no lo sé» en lugar de inventárselo.
 
-Lo he construido con .NET 10, Aspire, PostgreSQL con pgvector y Microsoft.Extensions.AI. El código está en [ai-ask-your-blog](https://github.com/MookieFumi/ai-ask-your-blog). Este es el primer post de una serie sobre IA en .NET, y el resto de la serie va a tirar de lo que se cuenta aquí.
+Lo he construido con .NET 10 y cuatro piezas que explico según aparecen: Aspire (levanta todo el entorno de desarrollo), PostgreSQL con la extensión pgvector (guarda los datos y busca por parecido), Ollama (ejecuta modelos de IA en tu propio ordenador) y Microsoft.Extensions.AI (una capa común para hablar con cualquier modelo desde C#). El código está en [ai-ask-your-blog](https://github.com/MookieFumi/ai-ask-your-blog). Este es el primer post de una serie sobre IA en .NET, y el resto de la serie va a tirar de lo que se cuenta aquí.
 
 ## Lo que hace y lo que no
 
-Es un RAG (*retrieval-augmented generation*): en vez de pedirle al modelo que responda de memoria, primero busco los fragmentos del blog que se parecen a la pregunta y se los doy como contexto. El modelo solo redacta con eso.
+Es un RAG (*retrieval-augmented generation*, «generación apoyada en búsqueda»): en vez de pedirle al modelo de lenguaje, el que escribe las respuestas, que conteste de memoria, primero busco los fragmentos del blog que se parecen a la pregunta y se los doy como contexto. El modelo solo redacta con eso.
 
 Las reglas que me puse:
 
-- Solo se indexan los posts con `published: true` y sin `noindex`. Un post sin publicar no puede aparecer en una respuesta.
+- Solo se indexan (se añaden al índice donde busca el asistente) los posts con `published: true` y sin `noindex`. Un post sin publicar no puede aparecer en una respuesta.
 - Cada respuesta lleva enlaces a los posts de donde sale.
 - Si no hay evidencia, la respuesta es «No lo sé: no he encontrado nada en el blog sobre esto».
 - Respuestas breves. Lo leo sobre todo en el móvil.
 
-Hay dos caminos, y conviene verlos por separado: indexar los posts (se hace de vez en cuando) y responder una pregunta (se hace cada vez).
+Hay dos caminos, y conviene verlos por separado: indexar los posts, que en el código se llama «ingesta» (se hace de vez en cuando) y responder una pregunta (se hace cada vez).
 
 <figure class="diagram">
   <img class="diagram-light" width="1200" height="736" src="/img/diagrams/10-ask-your-blog-light.svg" alt="Infografía con los dos caminos del asistente. Ingestar, con POST /api/v1/ingest: PostReader lee los posts publicados y sin noindex; MarkdownChunker los parte por encabezados en trozos de hasta 2000 caracteres; nomic-embed-text de Ollama genera un vector de 768 dimensiones por trozo; pgvector guarda los trozos y salta los posts cuyo hash no cambió. Preguntar, con POST /api/v1/ask: Retriever busca los cinco trozos más cercanos; MinScore 0,5 evita llamar al modelo si el mejor trozo no llega; Groq, con Ollama de reserva, devuelve un JSON con found, answer y citationIds; se validan las citas contra los trozos recuperados; la respuesta lleva URLs construidas con los metadatos.">
@@ -34,18 +34,18 @@ Hay dos caminos, y conviene verlos por separado: indexar los posts (se hace de v
 
 ## Aspire monta el entorno
 
-El AppHost levanta PostgreSQL con pgvector, Ollama con dos modelos y la API. Con `dotnet run` sobre el AppHost aparece todo en el dashboard de Aspire:
+Aspire es un conjunto de herramientas de .NET para levantar con un solo comando una aplicación y todo lo que necesita (bases de datos, contenedores, otros servicios) y vigilarlo desde un panel web. El AppHost es el proyecto donde se describe ese entorno. El mío levanta PostgreSQL con pgvector, Ollama con dos modelos y la API. Con `dotnet run` sobre el AppHost aparece todo en el dashboard de Aspire:
 
-- `postgres` y `blog-db`: la base de datos, con un volumen para no perder el índice.
+- `postgres` y `blog-db`: la base de datos, con un volumen (un disco persistente de Docker) para no perder el índice.
 - `ollama`, `local-embedding-model` (`nomic-embed-text`) y `local-chat-model` (`llama3.2:3b`).
 - `api`, que espera a que los modelos estén listos.
-- `remote-chat`, solo si has configurado un proveedor remoto. Es un recurso informativo, sin health check, para que no gaste cuota.
+- `remote-chat`, solo si has configurado un proveedor remoto. Es un recurso solo informativo: no tiene health check (una comprobación periódica de que el servicio responde) para que esa comprobación no gaste la cuota gratuita del proveedor.
 
-Los embeddings siempre son locales. El chat puede ser remoto (Groq u OpenRouter, cualquier endpoint compatible con OpenAI) con Ollama como reserva. Mi PC tiene 16 GB y no tiene GPU, así que todo lo que pasa por Ollama es lento.
+Los embeddings (que explico en la siguiente sección) siempre son locales. El chat puede ser remoto, en un servicio como Groq u OpenRouter que alquila modelos grandes por internet y acepta el mismo formato de peticiones que OpenAI, con Ollama como reserva. Mi PC tiene 16 GB y no tiene GPU, así que todo lo que pasa por Ollama es lento.
 
 ## 1. Trozos que no cortan el código
 
-No puedes embeber un post entero: el vector resultante es una media borrosa de todo lo que dice. Hay que partirlo. Mi `MarkdownChunker` corta por encabezados `##` y `###` y, si una sección pasa de 2000 caracteres, la divide por párrafos. Un bloque de código nunca se corta por la mitad.
+Para buscar por parecido, cada texto se convierte en un embedding: una lista de números (aquí, 768) que representa su significado, de modo que dos textos que hablan de lo mismo tienen listas parecidas. Lo hace un modelo especializado, `nomic-embed-text`. No puedes embeber un post entero: la lista resultante es una media borrosa de todo lo que dice. Hay que partirlo en trozos (*chunks*). Mi `MarkdownChunker` corta por encabezados `##` y `###` y, si una sección pasa de 2000 caracteres, la divide por párrafos. Un bloque de código nunca se corta por la mitad.
 
 ```csharp
 foreach (var (title, text) in SplitSections(post.Body))
@@ -72,7 +72,7 @@ La URL pública sale del nombre del fichero (`https://mookiefumi.com/{nombre-sin
 
 ## 2. Una ingesta que no repite trabajo
 
-La primera ingesta tarda unos cinco minutos en mi equipo. No quiero repetirlos cada vez que cambio una coma. El `IngestService` guarda el hash SHA-256 del contenido de cada post y, en la siguiente pasada:
+La primera ingesta tarda unos cinco minutos en mi equipo. No quiero repetirlos cada vez que cambio una coma. El `IngestService` guarda el hash de cada post (una huella corta, SHA-256, que cambia si cambia una sola letra del texto) y, en la siguiente pasada:
 
 - salta los posts con el mismo hash y todos sus trozos guardados;
 - reemplaza los que han cambiado, o los que quedaron a medias;
@@ -82,7 +82,7 @@ Con la última regla, si despublico un post y vuelvo a ingerir, desaparece del �
 
 ## 3. Buscar con Microsoft.Extensions.AI y VectorData
 
-Con `Microsoft.Extensions.VectorData` no llamo yo al generador de embeddings. Marco la propiedad vectorial como `string` y le doy el generador al almacén:
+La búsqueda funciona así: se convierte la pregunta en un embedding y se piden a la base de datos los trozos cuyo embedding se parece más (la medida se llama similitud coseno y da una puntuación; cuanto más alta, más parecido). Con `Microsoft.Extensions.VectorData`, la parte de .NET para hablar con bases de datos de vectores, no llamo yo al generador de embeddings. Marco la propiedad vectorial como `string` y le doy el generador al almacén:
 
 ```csharp
 [VectorStoreVector(Dimensions, DistanceFunction = DistanceFunction.CosineSimilarity, IndexKind = IndexKind.Hnsw)]
@@ -121,7 +121,7 @@ private const string SystemPrompt = """
     """;
 ```
 
-Lo que viene después del modelo es código normal, sin IA:
+`MinScore` es la puntuación mínima que debe tener el mejor trozo para que merezca la pena preguntar al modelo. Lo que viene después del modelo es código normal, sin IA:
 
 ```csharp
 if (hits.Count == 0 || hits[0].Score < options.MinScore)
@@ -173,7 +173,7 @@ foreach (var provider in providers)
 throw new AggregateException("All chat providers failed", errors);
 ```
 
-El remoto tiene 30 segundos de margen y el local 180, porque en mi PC el local es lento. Pasan al siguiente proveedor un 429, un 5xx o un timeout. También un 401, 403 o 404, pero estos se registran como error y no como aviso: el sistema sigue respondiendo y el problema queda a la vista. Un 400 no pasa al siguiente, porque el siguiente proveedor rechazaría la misma petición.
+El remoto tiene 30 segundos de margen y el local 180, porque en mi PC el local es lento. Pasan al siguiente proveedor un 429 (demasiadas peticiones), un 5xx (el servicio falla por su cuenta) o un timeout (tarda más de lo permitido). También un 401, 403 o 404 (clave incorrecta, sin permiso o modelo que no existe), pero estos se registran como error y no como aviso: el sistema sigue respondiendo y el problema queda a la vista. Un 400 no pasa al siguiente, porque el siguiente proveedor rechazaría la misma petición.
 
 Lo que no he verificado: qué excepción lanza exactamente cada cliente ante un 429 o un 5xx reales. La clasificación está escrita según lo que documentan los clientes, no contra respuestas reales de esos errores.
 
@@ -189,7 +189,7 @@ El modelo local sirve para probar que todo encaja. Para usarlo de verdad, una m�
 
 ## Medirlo: el golden set
 
-Sin números, «responde bien» es una opinión. Creé un golden set, un fichero con preguntas de las que sé en qué post está la respuesta, y otras que sé que el blog no contesta. Un runner (`AskYourBlog.Evaluation`) las lanza contra la API y mide cuatro cosas: si el post esperado aparece entre los trozos recuperados (*recall*), si la respuesta lo cita, si se abstiene cuando debe y si todas las citas salen de lo recuperado.
+Sin números, «responde bien» es una opinión. Creé un *golden set*, que es un conjunto de preguntas de referencia: un fichero con preguntas de las que sé en qué post está la respuesta, y otras que sé que el blog no contesta. Un runner (`AskYourBlog.Evaluation`) las lanza contra la API y mide cuatro cosas: si el post esperado aparece entre los trozos recuperados (*recall*), si la respuesta lo cita, si se abstiene (dice «no lo sé») cuando debe y si todas las citas salen de lo recuperado.
 
 La primera versión tenía 21 preguntas. Estos son los resultados sobre ellas:
 
@@ -204,7 +204,7 @@ Con Groq salieron las 21 bien. Lo que no cambió es más revelador: la recuperac
 Los fallos del modelo local:
 
 - Una pregunta mal puesta en el golden. Preguntaba por Redis y la marqué como «sin respuesta». El blog sí la respondía, y el asistente tenía razón. Un golden set también se revisa.
-- Un «no lo sé» con la respuesta delante. En la pregunta 13 la recuperación acertó, el contexto tenía la respuesta, y el modelo de 3B dijo que no lo sabía. Es un fallo de generación, y es el que más me preocupa de un modelo pequeño: abstenerse por exceso de prudencia pasa desapercibido.
+- Un «no lo sé» con la respuesta delante. En la pregunta 13 la recuperación acertó, el contexto tenía la respuesta, y el modelo de 3B (3.000 millones de parámetros, pequeño para lo que es un modelo de lenguaje) dijo que no lo sabía. Es un fallo de generación, y es el que más me preocupa de un modelo pequeño: abstenerse por exceso de prudencia pasa desapercibido.
 
 ### El umbral que no existe
 
@@ -235,6 +235,6 @@ Cosas que no estaban en ninguna guía y que me hicieron perder tiempo:
 
 Un RAG fiable está hecho en su mayor parte de código normal alrededor del modelo: trozos con el título delante, un hash para no reindexar, un umbral mínimo, citas filtradas contra lo recuperado y URLs que salen de los metadatos. Con ese andamiaje, Groq acertó las 21 preguntas del golden y el modelo de 3B local falló en abstención y en una generación con la respuesta delante.
 
-Lo que no he verificado: el comportamiento del fallback ante 429 y 5xx reales, y cuánto aguanta el índice más allá de unos pocos cientos de trozos (la ingesta carga los hash de todos en memoria y no pagina).
+Lo que no he verificado: el comportamiento del fallback ante 429 y 5xx reales, y cuánto aguanta el índice más allá de unos pocos cientos de trozos (la ingesta lee de golpe los hash de todos los trozos y no los trae por tandas).
 
-Lo que falta: ponerlo delante de los lectores, con límites de uso y un tope de gasto. Eso será otro post de la serie.
+Lo que falta: que cualquier lector pueda usarlo desde el propio blog, con una caja de preguntas en la web. Como esas consultas gastarían cuota del modelo remoto, haría falta limitar cuántas puede hacer cada persona y fijar un tope de gasto. Eso será otro post de la serie.

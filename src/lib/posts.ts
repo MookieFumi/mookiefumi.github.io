@@ -20,6 +20,15 @@ export async function getPublishedPosts(): Promise<Post[]> {
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
 }
 
+// Posts que aún no se ven en el sitio: los que no entran en `getPublishedPosts()`
+// (`published: false` o, cuando se programan por fecha, con fecha futura). Solo
+// alimentan la vista previa `/preview/`. Del más antiguo al más reciente.
+export async function getDraftPosts(): Promise<Post[]> {
+  const visible = new Set((await getPublishedPosts()).map((post) => post.id));
+  const posts = await getCollection('posts', ({ id }) => !visible.has(id));
+  return posts.sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf() || a.id.localeCompare(b.id));
+}
+
 // Slug sin la fecha: `2026-09-01-openspec-1` → `openspec-1`.
 export function postSlug(post: Post): string {
   return post.id.slice(11);

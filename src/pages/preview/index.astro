@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import Prompt from '../../components/Prompt.astro';
+import { formatDate } from '../../lib/dates';
+import { getDraftPosts } from '../../lib/posts';
+
+// Índice oculto de borradores: no está enlazado, lleva `noindex` y no entra en el sitemap.
+const drafts = await getDraftPosts();
+---
+<Base title="Borradores" description="Vista previa de los posts aún no publicados." noindex>
+  <div class="container-narrow">
+    <header class="page-hero">
+      <Prompt cmd="ls ~/drafts" />
+      <h1>Borradores</h1>
+      <p>Posts que aún no se ven en el blog ({drafts.length}), por fecha de publicación.</p>
+    </header>
+    <ol class="topic-posts">
+      {drafts.map((post) => (
+        <li>
+          <a href={`/preview/${post.id}`}>{post.data.title}</a>
+          <span class="meta">{formatDate(post.data.date, { short: true })} · {post.data.published ? 'programado' : 'published: false'}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>

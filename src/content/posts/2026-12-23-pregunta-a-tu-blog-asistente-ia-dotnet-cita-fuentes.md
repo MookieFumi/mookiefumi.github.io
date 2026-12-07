@@ -5,7 +5,7 @@ description: "Cómo montar con .NET 10 un asistente de IA que responde solo con 
 date: 2026-12-23
 topic: ia
 series: ia-dotnet
-published: false
+published: true
 ---
 
 Este blog, a la hora de escribir este artículo, tiene aproximdamente 99 ficheros en `src/content/posts/`. Solo 60 están publicados y se pueden leer. Si me preguntas cómo se usa `Directory.Packages.props`, sé en qué post está. Si le haces esa pregunta a un buscador del sitio, te devuelve una lista de enlaces y te toca abrirlos.
@@ -247,7 +247,7 @@ Una que el blog no sabe. «¿Qué dice el blog sobre GraphQL?» El mejor trozo s
 
 Una que el blog sabe, pero todavía no puede contar. «¿Qué es BOLA y cómo protejo una API de OWASP?» Hay posts escritos sobre ello, pero siguen sin publicar. El trozo más cercano sacó 0,731 y, aun así, contestó «No lo sé»: lo que no está publicado no está en el índice, así que no puede salir en una respuesta.
 
-Esta es la utilidad práctica. Un lector que llega con una duda concreta («¿cómo hago que los warnings rompan la compilación?») recibe en segundos una respuesta corta y el enlace al post que la respalda. Yo, que escribo los posts, tengo otro uso: preguntarle a mi propio blog si ya expliqué algo antes de escribirlo otra vez.
+> Esta es la utilidad práctica. Un lector que llega con una duda concreta («¿cómo hago que los warnings rompan la compilación?») recibe en segundos una respuesta corta y el enlace al post que la respalda. Yo, que escribo los posts, tengo otro uso: preguntarle a mi propio blog si ya expliqué algo antes de escribirlo otra vez.
 
 ## Cuándo no te hace falta
 

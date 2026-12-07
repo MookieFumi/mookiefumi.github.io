@@ -1,6 +1,6 @@
 ---
 title: "Pregunta a tu blog: un asistente de IA en .NET que cita sus fuentes"
-subtitle: "RAG con Aspire, pgvector y Microsoft.Extensions.AI, con las cifras reales de medirlo contra 21 preguntas"
+subtitle: "RAG con Aspire, pgvector y Microsoft.Extensions.AI, con las cifras reales de medirlo contra 56 preguntas"
 description: "Cómo construí un asistente RAG sobre los posts de este blog con .NET 10, Aspire, PostgreSQL con pgvector y Microsoft.Extensions.AI: ingesta incremental, citas validadas, Groq con Ollama de reserva y qué medí con un golden set."
 date: 2027-01-07
 topic: ia
@@ -206,13 +206,27 @@ Los fallos del modelo local:
 - Una pregunta mal puesta en el golden. Preguntaba por Redis y la marqué como «sin respuesta». El blog sí la respondía, y el asistente tenía razón. Un golden set también se revisa.
 - Un «no lo sé» con la respuesta delante. En la pregunta 13 la recuperación acertó, el contexto tenía la respuesta, y el modelo de 3B (3.000 millones de parámetros, pequeño para lo que es un modelo de lenguaje) dijo que no lo sabía. Es un fallo de generación, y es el que más me preocupa de un modelo pequeño: abstenerse por exceso de prudencia pasa desapercibido.
 
+### Con 56 preguntas
+
+Con 21 preguntas es fácil que todo salga bien, así que amplié el golden a 56 sobre los 60 posts indexados: 43 con respuesta en el blog y 13 sin ella. Entre ellas hay preguntas cortas o ambiguas, preguntas que necesitan dos posts, términos exactos, preguntas en inglés y temas que solo existen en posts sin publicar (BOLA, sagas, interceptores...). Los resultados con Groq y `openai/gpt-oss-120b`, sin ningún error de ejecución:
+
+| Métrica | Resultado |
+| --- | --- |
+| Recall | 98 % |
+| Citas | 95 % |
+| Abstención | 100 % |
+| Citas válidas | 100 % |
+
+Las 13 preguntas sin respuesta recibieron un «no lo sé». Los temas que solo están en posts sin publicar no se filtraron a ninguna respuesta. Fallaron dos preguntas con respuesta en el blog:
+
+- La 26, sobre la explosión cartesiana y `AsSplitQuery`. Es un fallo de recuperación: el trozo del post no llegó entre los cinco primeros (el mejor tuvo 0,636), y sin evidencia el asistente contestó «no lo sé».
+- La 28, que mezcla dos temas (los tres tipos de probe de Kubernetes y el apagado ordenado de un pod). Según el informe del runner, el post esperado sí aparece entre los trozos recuperados, con la mejor puntuación en 0,848. El fallo está en la respuesta: no cita el post esperado y contesta «no lo sé». Es el límite de una pregunta que necesita juntar dos posts con solo cinco trozos.
+
 ### El umbral que no existe
 
-Mi plan era calibrar `MinScore`: poner un umbral que separase las preguntas respondibles de las que no. No se puede. La pregunta respondible con peor puntuación sacó 0,617 (era una pregunta en inglés sobre un post en español) y la no respondible con mejor puntuación sacó 0,712. Los rangos se solapan, así que ningún valor de `MinScore` separa los dos grupos.
+Mi plan era calibrar `MinScore`: poner un umbral que separase las preguntas respondibles de las que no. No se puede. La pregunta respondible con peor puntuación sacó 0,617 (era una pregunta en inglés sobre un post en español) y la no respondible con mejor puntuación sacó 0,731 en el golden de 56 preguntas (0,712 en el de 21). Los rangos se solapan, así que ningún valor de `MinScore` separa los dos grupos.
 
 Lo dejé en 0,5. Sirve para descartar lo que no tiene nada que ver y ahorrar la llamada al modelo. Decidir si el contexto responde de verdad se lo dejo al modelo, con la instrucción `found=false`.
-
-> [PENDIENTE: números del golden de 56 preguntas. Hay 56 preguntas escritas sobre los 60 posts indexados (43 respondibles y 13 que no, incluidas preguntas que combinan dos posts, términos exactos, preguntas en inglés y temas que solo existen en posts sin publicar). Aún no se ha ejecutado. Sustituir este bloque por la tabla con recall, citas, abstención y validez, y revisar si la conclusión del umbral se sostiene con más preguntas.]
 
 ## Lo que me costó
 
@@ -233,7 +247,7 @@ Cosas que no estaban en ninguna guía y que me hicieron perder tiempo:
 
 ## Resumen
 
-Un RAG fiable está hecho en su mayor parte de código normal alrededor del modelo: trozos con el título delante, un hash para no reindexar, un umbral mínimo, citas filtradas contra lo recuperado y URLs que salen de los metadatos. Con ese andamiaje, Groq acertó las 21 preguntas del golden y el modelo de 3B local falló en abstención y en una generación con la respuesta delante.
+Un RAG fiable está hecho en su mayor parte de código normal alrededor del modelo: trozos con el título delante, un hash para no reindexar, un umbral mínimo, citas filtradas contra lo recuperado y URLs que salen de los metadatos. Con ese andamiaje, Groq acertó las 21 preguntas del primer golden y 54 de las 56 del segundo. El modelo de 3B local, en el primero, falló en abstención y en una generación con la respuesta delante.
 
 Lo que no he verificado: el comportamiento del fallback ante 429 y 5xx reales, y cuánto aguanta el índice más allá de unos pocos cientos de trozos (la ingesta lee de golpe los hash de todos los trozos y no los trae por tandas).
 

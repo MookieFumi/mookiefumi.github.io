@@ -6,11 +6,11 @@ function stripHtml(html: string): string {
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<[^>]*>/g, '')
     .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'");
+    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&amp;/g, '&');
 }
 
 function words(text: string): string[] {

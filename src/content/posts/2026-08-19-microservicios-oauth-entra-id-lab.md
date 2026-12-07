@@ -4,7 +4,7 @@ subtitle: Los mismos servicios y el mismo código, con un proveedor de identidad
 date: 2026-08-19
 topic: dotnet
 series: oauth-microservicios
-published: false
+published: true
 ---
 
 En el [laboratorio anterior](/2026-08-18-microservicios-oauth-keycloak-lab) protegimos nuestros servicios con Keycloak, desplegado en el mismo clúster de Kubernetes local. Ahora repetimos el escenario con Microsoft Entra ID, el proveedor de identidad de Microsoft.

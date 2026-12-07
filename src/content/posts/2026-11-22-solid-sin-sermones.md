@@ -5,7 +5,7 @@ description: "SRP y DIP en C# con un ejemplo de validación de reservas de salas
 date: 2026-11-22
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 El validador de reservas tiene cuatro reglas: duración mínima, duración máxima, solo de lunes a viernes y capacidad de la sala. Todas viven en el mismo método:

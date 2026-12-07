@@ -5,7 +5,7 @@ description: "Qué es el lenguaje ubicuo de Domain-Driven Design con un ejemplo 
 date: 2026-11-26
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Imagina un equipo que gestiona reservas de salas de reuniones. La tabla de la base de datos se llama `Appointments`. El endpoint recibe un `ReservationDto`. El servicio se llama `MeetingService`. Y en las conversaciones del equipo se habla de «bloquear una sala». Es el mismo concepto con cuatro nombres.

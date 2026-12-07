@@ -5,7 +5,7 @@ description: "Complejidad esencial y accidental en C# con un ejemplo de validaci
 date: 2026-11-24
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 La regla del negocio cabe en una frase: una reserva dura entre 15 minutos y 4 horas. Este es el código que la aplica:

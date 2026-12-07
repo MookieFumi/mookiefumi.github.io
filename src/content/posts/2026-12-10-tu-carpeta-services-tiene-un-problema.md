@@ -5,7 +5,7 @@ description: "Arquitectura por capas, hexagonal y clean frente a vertical slice 
 date: 2026-12-10
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Te piden «reservar con catering». Es una funcionalidad pequeña: se elige un menú al reservar. Y acabas abriendo el controlador, el servicio y su interfaz, el modelo, un DTO nuevo y el `Program`. Seis ficheros en cinco sitios distintos para un solo cambio.

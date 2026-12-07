@@ -5,7 +5,7 @@ description: "Inmutabilidad en C# con un ejemplo de reservas de salas: el bug de
 date: 2026-11-20
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Una caché guarda la reserva «Planning» para las 10:00 con un asistente, `ana`. Dos servicios la piden. El primero la reprograma a las 13:00 y añade a `luis`. El segundo, el de recordatorios, solo quería leerla:

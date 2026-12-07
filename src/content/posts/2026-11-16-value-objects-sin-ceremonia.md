@@ -5,7 +5,7 @@ description: "Primitive obsession y value objects en C# con un ejemplo de reserv
 date: 2026-11-16
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Hay una reserva de sala con el organizador vacío, tres asistentes en negativo y un final una hora antes del inicio. Compila, se crea y se guarda sin una sola queja:

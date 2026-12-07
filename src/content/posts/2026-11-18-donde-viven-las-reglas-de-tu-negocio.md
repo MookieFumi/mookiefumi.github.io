@@ -5,7 +5,7 @@ description: "Modelo de dominio anémico frente a modelo rico en C# con un ejemp
 date: 2026-11-18
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Una reserva empieza dentro de 10 minutos. La política de la empresa dice que se puede cancelar hasta 15 minutos antes, y el servicio que cancela reservas lo sabe: responde `Too late to cancel`. Aun así, la reserva termina cancelada:

@@ -5,7 +5,7 @@ description: "Cuándo tiene sentido un repositorio en DDD con EF Core y cuándo 
 date: 2026-12-06
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Abres un proyecto con EF Core y, en la capa de datos, hay un `IRepository<T>` con `Add`, `GetById`, `GetAll`, `Update`, `Remove` y `SaveChanges`. Es casi un reflejo: se pone en cuanto aparece una base de datos. Y nadie pregunta qué aporta, porque la respuesta suele ser «es lo que se hace».

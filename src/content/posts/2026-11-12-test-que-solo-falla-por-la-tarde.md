@@ -5,7 +5,7 @@ description: "Acoplamiento y cohesión en C# con un ejemplo de reservas de salas
 date: 2026-11-12
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 El test reserva una sala para hoy a las 15:00 y comprueba que la reserva se acepta. Pasa por la mañana. A las 15:01 falla, sin que nadie haya tocado el código. Si lo ejecutas mañana, vuelve a pasar hasta las 15:00.

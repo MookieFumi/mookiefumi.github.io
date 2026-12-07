@@ -5,7 +5,7 @@ description: "Qué es una capa anticorrupción en DDD y cómo implementarla en C
 date: 2026-12-08
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Integras tu aplicación de reservas con el calendario de la empresa (un proveedor inventado para la demo, pero con el aspecto de muchos reales). Su API devuelve eventos con un campo `Stat`, donde 1 es confirmado, 2 provisional, 3 cancelado y 9 «borrado por un administrador». Las fechas llegan como texto (`"202601121000"`) y la duración en minutos. Para salir del paso, tu código lee esos campos tal cual.

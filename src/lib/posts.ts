@@ -1,13 +1,32 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
+import { isoDate } from './dates';
+
 export type Post = CollectionEntry<'posts'>;
 
-// Posts publicados, del más reciente al más antiguo; los que tienen
-// `published: false` se quedan fuera. Con la misma fecha, ordena por nombre de
-// fichero.
+// Fecha de hoy en España (aaaa-mm-dd). Un post sale el día de su `date` según esta zona.
+function todayInSpain(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+}
+
+// Posts publicados, del más reciente al más antiguo. Se quedan fuera los que tienen
+// `published: false` y los que tienen una fecha futura: así se puede dejar un post
+// con `published: true` desde antes y aparece solo el día de su fecha, cuando el
+// despliegue diario (deploy.yml) reconstruye el sitio. Con la misma fecha, ordena
+// por nombre de fichero.
 export async function getPublishedPosts(): Promise<Post[]> {
-  const posts = await getCollection('posts', ({ data }) => data.published);
+  const today = todayInSpain();
+  const posts = await getCollection('posts', ({ data }) => data.published && isoDate(data.date) <= today);
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
+}
+
+// Posts que aún no se ven en el sitio: los que no entran en `getPublishedPosts()`
+// (`published: false` o, cuando se programan por fecha, con fecha futura). Solo
+// alimentan la vista previa `/preview/`. Del más antiguo al más reciente.
+export async function getDraftPosts(): Promise<Post[]> {
+  const visible = new Set((await getPublishedPosts()).map((post) => post.id));
+  const posts = await getCollection('posts', ({ id }) => !visible.has(id));
+  return posts.sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf() || a.id.localeCompare(b.id));
 }
 
 // Slug sin la fecha: `2026-09-01-openspec-1` → `openspec-1`.

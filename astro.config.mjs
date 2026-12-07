@@ -25,6 +25,8 @@ export default defineConfig({
   site: 'https://mookiefumi.com',
   integrations: [react(), mdx(), sitemap({
       filter: (page) =>
+        // La vista previa de borradores nunca entra en el sitemap.
+        !new URL(page).pathname.startsWith('/preview') &&
         !page.endsWith('/404') &&
         !page.endsWith('/404.html') &&
         // La paginación no entra en el sitemap: el valor está en los posts.

@@ -4,7 +4,7 @@ subtitle: AddDbContext, AddDbContextPool y AddDbContextFactory no son intercambi
 description: "Cuándo usar AddDbContext, AddDbContextPool o AddDbContextFactory en EF Core: ciclo de vida de cada uno, qué cuesta de verdad el pool con medidas, por qué un BackgroundService no puede inyectar el contexto y cómo hacer trabajo en paralelo sin InvalidOperationException."
 date: 2026-12-28
 topic: dotnet
-published: false
+published: true
 ---
 
 Si has escrito una API con EF Core, en `Program.cs` tienes esta línea:

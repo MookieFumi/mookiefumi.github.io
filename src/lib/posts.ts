@@ -1,12 +1,22 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
+import { isoDate } from './dates';
+
 export type Post = CollectionEntry<'posts'>;
 
-// Posts publicados, del más reciente al más antiguo; los que tienen
-// `published: false` se quedan fuera. Con la misma fecha, ordena por nombre de
-// fichero.
+// Fecha de hoy en España (aaaa-mm-dd). Un post sale el día de su `date` según esta zona.
+function todayInSpain(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+}
+
+// Posts publicados, del más reciente al más antiguo. Se quedan fuera los que tienen
+// `published: false` y los que tienen una fecha futura: así se puede dejar un post
+// con `published: true` desde antes y aparece solo el día de su fecha, cuando el
+// despliegue diario (deploy.yml) reconstruye el sitio. Con la misma fecha, ordena
+// por nombre de fichero.
 export async function getPublishedPosts(): Promise<Post[]> {
-  const posts = await getCollection('posts', ({ data }) => data.published);
+  const today = todayInSpain();
+  const posts = await getCollection('posts', ({ data }) => data.published && isoDate(data.date) <= today);
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
 }
 

@@ -8,13 +8,13 @@ series: ia-dotnet
 published: true
 ---
 
-Este blog, a la hora de escribir este artículo, tiene aproximdamente 99 ficheros en `src/content/posts/`. Solo 60 están publicados y se pueden leer. Si me preguntas cómo se usa `Directory.Packages.props`, sé en qué post está. Si le haces esa pregunta a un buscador del sitio, te devuelve una lista de enlaces y te toca abrirlos.
+Este blog, a la hora de escribir este artículo, tiene aproximadamente 99 ficheros en `src/content/posts/`. Solo 60 están publicados y se pueden leer. Si me preguntas cómo se usa `Directory.Packages.props`, sé en qué post está. Si le haces esa pregunta a un buscador del sitio, te devuelve una lista de enlaces y te toca abrirlos.
 
 Quería otra cosa: escribir la pregunta, recibir una respuesta corta y ver de qué post sale. Y, sobre todo, que cuando el blog no sabe algo diga «no lo sé» en lugar de inventárselo.
 
 Lo he construido con .NET 10 y cuatro piezas que explico según aparecen: 
 
-* Aspire -> levanta todo el entorno de desarrollo)
+* Aspire -> levanta todo el entorno de desarrollo
 * PostgreSQL con la extensión pgvector -> guarda los datos y busca por parecido
 * Ollama -> ejecuta modelos de IA en tu propio ordenador
 * Microsoft.Extensions.AI -> una capa común para hablar con cualquier modelo con C#

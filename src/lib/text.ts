@@ -1,21 +1,54 @@
 // Tiempo de lectura y extractos a partir del HTML ya renderizado de un post.
 
+// Raw-text elements whose content is dropped together with their tags.
+const RAW_TEXT_TAGS = ['script', 'style'];
+
+// Remove every tag, comment and script/style block in a single left-to-right
+// pass. Because the output is built as we go, removing one piece can never
+// leave a new tag behind, which a chain of regex replacements cannot promise.
+function removeMarkup(html: string): string {
+  const lower = html.toLowerCase();
+  let result = '';
+  let i = 0;
+
+  while (i < html.length) {
+    if (html[i] !== '<') {
+      result += html[i];
+      i += 1;
+      continue;
+    }
+
+    if (lower.startsWith('<!--', i)) {
+      const end = html.indexOf('-->', i + 4);
+      i = end === -1 ? html.length : end + 3;
+      continue;
+    }
+
+    const rawTag = RAW_TEXT_TAGS.find((tag) => {
+      const next = lower[i + 1 + tag.length];
+      return lower.startsWith(`<${tag}`, i) && (next === undefined || /[\s/>]/.test(next));
+    });
+    if (rawTag) {
+      const close = lower.indexOf(`</${rawTag}`, i);
+      const end = close === -1 ? -1 : html.indexOf('>', close);
+      i = end === -1 ? html.length : end + 1;
+      continue;
+    }
+
+    const end = html.indexOf('>', i);
+    if (end === -1) {
+      result += html.slice(i);
+      break;
+    }
+    i = end + 1;
+  }
+
+  return result;
+}
+
 function stripHtml(html: string): string {
-  // Remove markup until the text stops changing, so that removing one piece
-  // cannot leave behind a new one (for example "<scr<!-- -->ipt>").
-  let text = html;
-  let previous: string;
-
-  do {
-    previous = text;
-    text = text
-      .replace(/<script\b[\s\S]*?<\/script\b[^>]*>|<style\b[\s\S]*?<\/style\b[^>]*>/gi, '')
-      .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/<[^>]*>/g, '');
-  } while (text !== previous);
-
   // Decode the entities once, with "&amp;" last so that "&amp;lt;" stays "&lt;".
-  return text
+  return removeMarkup(html)
     .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')

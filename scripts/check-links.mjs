@@ -1,6 +1,6 @@
 // Checks that the internal links (href and src) in `dist/` point to files that exist.
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
-import { join, dirname, resolve, extname } from 'node:path';
+import { join, dirname, resolve, extname, sep } from 'node:path';
 
 const dist = resolve(process.argv[2] ?? 'dist');
 const siteOrigin = 'https://mookiefumi.com';
@@ -21,6 +21,8 @@ function exists(path) {
 const broken = [];
 for (const file of walk(dist)) {
   if (extname(file) !== '.html') continue;
+  // Draft previews may link to other drafts that are not built yet.
+  if (file.startsWith(join(dist, 'preview') + sep)) continue;
   const html = readFileSync(file, 'utf8');
   for (const [, , raw] of html.matchAll(/\s(href|src)=["']([^"']+)["']/g)) {
     let url = raw.trim();

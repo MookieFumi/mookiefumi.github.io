@@ -224,17 +224,17 @@ Lo dejé en 0,5. Sirve para descartar lo que no tiene nada que ver y ahorrar la 
 
 Tres preguntas reales del golden, tal como las vio el asistente en mi ordenador.
 
-Una que el blog sabe. «¿Para qué sirve el fichero Directory.Packages.props en NuGet?» El mejor trozo recuperado tuvo una puntuación de 0,816 y el asistente contestó citando el post [Central Package Management: una única fuente de verdad para tus paquetes NuGet](/2026-09-13-central-package-management-nuget). La respuesta de la API tiene esta forma:
+Una que el blog sabe. «¿Para qué sirve el fichero Directory.Packages.props en NuGet?» El mejor trozo recuperado tuvo una puntuación de 0,816 y el asistente contestó citando el post [Central Package Management: una única fuente de verdad para tus paquetes NuGet](/2026-09-13-central-package-management-nuget). Esta es la respuesta real de la API:
 
 ```json
 {
   "found": true,
-  "answer": "<unas líneas redactadas por el modelo, solo con lo que dicen los trozos>",
+  "answer": "El fichero Directory.Packages.props sirve para centralizar la gestión de versiones de los paquetes NuGet de una solución .NET; declara una versión única por paquete y, con Central Package Management activado, los proyectos .csproj usan PackageReference sin especificar versión, delegando en este archivo la definición de la versión a emplear.",
   "citations": [
     {
       "id": 1,
       "title": "Central Package Management: una única fuente de verdad para tus paquetes NuGet",
-      "section": "<sección del post de donde sale el trozo>",
+      "section": "Fundamentos: Directory.Packages.props",
       "url": "https://mookiefumi.com/2026-09-13-central-package-management-nuget"
     }
   ]

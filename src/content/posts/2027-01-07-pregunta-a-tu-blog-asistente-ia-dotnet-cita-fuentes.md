@@ -191,24 +191,13 @@ El modelo local sirve para probar que todo encaja. Para usarlo de verdad, una m�
 
 Sin números, «responde bien» es una opinión. Creé un *golden set*, que es un conjunto de preguntas de referencia: un fichero con preguntas de las que sé en qué post está la respuesta, y otras que sé que el blog no contesta. Un runner (`AskYourBlog.Evaluation`) las lanza contra la API y mide cuatro cosas: si el post esperado aparece entre los trozos recuperados (*recall*), si la respuesta lo cita, si se abstiene (dice «no lo sé») cuando debe y si todas las citas salen de lo recuperado.
 
-La primera versión tenía 21 preguntas. Estos son los resultados sobre ellas:
+Hice las primeras pruebas con el modelo local (`llama3.2:3b`, un modelo pequeño: 3.000 millones de parámetros) y después con Groq (`openai/gpt-oss-120b`) en segundo término. Con 21 preguntas la comparación no es concluyente: con el modelo local salieron fallos de abstención y de citas que con Groq no aparecieron, pero son demasiado pocas preguntas para sacar una regla. Lo que sí vi es que la recuperación de trozos dio lo mismo con los dos, porque en ambos casos la hacen los mismos embeddings.
 
-| | `llama3.2:3b` (local) | `openai/gpt-oss-120b` (Groq) |
-| --- | --- | --- |
-| Recall | 100 % | 100 % |
-| Citas | 94 % | 100 % |
-| Abstención | 67 % | 100 % |
-
-Con Groq salieron las 21 bien. Lo que no cambió es más revelador: la recuperación es idéntica con los dos modelos. Buscar los trozos correctos es trabajo de los embeddings, que son los mismos; el modelo grande solo mejora la redacción y la decisión de abstenerse.
-
-Los fallos del modelo local:
-
-- Una pregunta mal puesta en el golden. Preguntaba por Redis y la marqué como «sin respuesta». El blog sí la respondía, y el asistente tenía razón. Un golden set también se revisa.
-- Un «no lo sé» con la respuesta delante. En la pregunta 13 la recuperación acertó, el contexto tenía la respuesta, y el modelo de 3B (3.000 millones de parámetros, pequeño para lo que es un modelo de lenguaje) dijo que no lo sabía. Es un fallo de generación, y es el que más me preocupa de un modelo pequeño: abstenerse por exceso de prudencia pasa desapercibido.
+Esa primera pasada también enseñó algo sobre el propio golden: preguntaba por Redis y la había marcado como «sin respuesta», pero el blog sí la respondía y el asistente tenía razón. Un golden set también se revisa.
 
 ### Con 56 preguntas
 
-Con 21 preguntas es fácil que todo salga bien, así que amplié el golden a 56 sobre los 60 posts indexados: 43 con respuesta en el blog y 13 sin ella. Entre ellas hay preguntas cortas o ambiguas, preguntas que necesitan dos posts, términos exactos, preguntas en inglés y temas que solo existen en posts sin publicar (BOLA, sagas, interceptores...). Los resultados con Groq y `openai/gpt-oss-120b`, sin ningún error de ejecución:
+Para tener más base, amplié el golden a 56 sobre los 60 posts indexados: 43 con respuesta en el blog y 13 sin ella. Entre ellas hay preguntas cortas o ambiguas, preguntas que necesitan dos posts, términos exactos, preguntas en inglés y temas que solo existen en posts sin publicar (BOLA, sagas, interceptores...). Los resultados con Groq y `openai/gpt-oss-120b`, sin ningún error de ejecución:
 
 | Métrica | Resultado |
 | --- | --- |
@@ -247,7 +236,7 @@ Cosas que no estaban en ninguna guía y que me hicieron perder tiempo:
 
 ## Resumen
 
-Un RAG fiable está hecho en su mayor parte de código normal alrededor del modelo: trozos con el título delante, un hash para no reindexar, un umbral mínimo, citas filtradas contra lo recuperado y URLs que salen de los metadatos. Con ese andamiaje, Groq acertó las 21 preguntas del primer golden y 54 de las 56 del segundo. El modelo de 3B local, en el primero, falló en abstención y en una generación con la respuesta delante.
+Un RAG fiable está hecho en su mayor parte de código normal alrededor del modelo: trozos con el título delante, un hash para no reindexar, un umbral mínimo, citas filtradas contra lo recuperado y URLs que salen de los metadatos. Con ese andamiaje, el asistente acertó 54 de las 56 preguntas del golden usando Groq como modelo de chat.
 
 Lo que no he verificado: el comportamiento del fallback ante 429 y 5xx reales, y cuánto aguanta el índice más allá de unos pocos cientos de trozos (la ingesta lee de golpe los hash de todos los trozos y no los trae por tandas).
 

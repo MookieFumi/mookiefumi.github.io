@@ -1,9 +1,19 @@
 // Tiempo de lectura y extractos a partir del HTML ya renderizado de un post.
 
 function stripHtml(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
+  let sanitized = html;
+  let previous: string;
+
+  // Repetir hasta punto fijo para evitar sanitización incompleta con patrones
+  // multi-caracter (p. ej. script/style/comentarios solapados o malformados).
+  do {
+    previous = sanitized;
+    sanitized = sanitized
+      .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '')
+      .replace(/<!--[\s\S]*?-->/g, '');
+  } while (sanitized !== previous);
+
+  return sanitized
     .replace(/<[^>]*>/g, '')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')

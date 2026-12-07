@@ -220,6 +220,35 @@ Mi plan era calibrar `MinScore`: poner un umbral que separase las preguntas resp
 
 Lo dejé en 0,5. Sirve para descartar lo que no tiene nada que ver y ahorrar la llamada al modelo. Decidir si el contexto responde de verdad se lo dejo al modelo, con la instrucción `found=false`.
 
+## Así se ve en uso
+
+Tres preguntas reales del golden, tal como las vio el asistente en mi ordenador.
+
+Una que el blog sabe. «¿Para qué sirve el fichero Directory.Packages.props en NuGet?» El mejor trozo recuperado tuvo una puntuación de 0,816 y el asistente contestó citando el post [Central Package Management: una única fuente de verdad para tus paquetes NuGet](/2026-09-13-central-package-management-nuget). La respuesta de la API tiene esta forma:
+
+```json
+{
+  "found": true,
+  "answer": "<unas líneas redactadas por el modelo, solo con lo que dicen los trozos>",
+  "citations": [
+    {
+      "id": 1,
+      "title": "Central Package Management: una única fuente de verdad para tus paquetes NuGet",
+      "section": "<sección del post de donde sale el trozo>",
+      "url": "https://mookiefumi.com/2026-09-13-central-package-management-nuget"
+    }
+  ]
+}
+```
+
+La persona que pregunta no tiene que buscar en el blog: lee la respuesta y, si quiere más, pulsa el enlace.
+
+Una que el blog no sabe. «¿Qué dice el blog sobre GraphQL?» El mejor trozo sacó 0,670, un parecido flojo, y el asistente contestó `found: false` con el «No lo sé» de siempre, sin inventar nada.
+
+Una que el blog sabe, pero todavía no puede contar. «¿Qué es BOLA y cómo protejo una API de OWASP?» Hay posts escritos sobre ello, pero siguen sin publicar. El trozo más cercano sacó 0,731 y, aun así, contestó «No lo sé»: lo que no está publicado no está en el índice, así que no puede salir en una respuesta.
+
+Esta es la utilidad práctica. Un lector que llega con una duda concreta («¿cómo hago que los warnings rompan la compilación?») recibe en segundos una respuesta corta y el enlace al post que la respalda. Yo, que escribo los posts, tengo otro uso: preguntarle a mi propio blog si ya expliqué algo antes de escribirlo otra vez.
+
 ## Cuándo no te hace falta
 
 * Si tu contenido cabe en el contexto del modelo (unas pocas páginas), pásaselo entero. Un RAG añade piezas que pueden fallar.
@@ -227,6 +256,12 @@ Lo dejé en 0,5. Sirve para descartar lo que no tiene nada que ver y ahorrar la 
 * Si no vas a medirlo, no lo publiques. Sin golden set no sabes si un cambio de modelo o de tamaño de trozo empeora algo.
 * Si tu contenido cambia a diario y es privado, piensa antes dónde van los datos: aquí los embeddings son locales, pero la pregunta y los trozos recuperados viajan a Groq.
 
-## Resumen
+## Qué te llevas
 
-Un RAG fiable está hecho en su mayor parte de código normal alrededor del modelo: trozos con el título delante, un hash para no reindexar, un umbral mínimo, citas filtradas contra lo recuperado y URLs que salen de los metadatos. Con ese andamiaje, el asistente acertó 54 de las 56 preguntas del golden usando Groq como modelo de chat.
+Lo que hace fiable a un asistente así no es el modelo de IA, sino lo que lo rodea. Esto es lo que copiaría si fuera a montar uno:
+
+1. Parte tus textos en trozos con su título delante, para que cada uno sepa de qué post viene.
+2. Guarda una huella (hash) de cada texto para no repetir la indexación entera cada vez.
+3. Fija una puntuación mínima antes de llamar al modelo, aunque no separe las preguntas perfectamente.
+4. Que el modelo no escriba enlaces: constrúyelos tú con los datos del trozo y descarta cualquier cita que no estuviera entre los trozos que le diste.
+5. Mide con un conjunto de preguntas de referencia antes de fiarte. Aquí fueron 56, y 54 salieron bien con Groq de modelo de chat.

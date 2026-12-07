@@ -1,8 +1,8 @@
 ---
 title: "Pregunta a tu blog: un asistente de IA en .NET que cita sus fuentes"
-subtitle: "RAG con Aspire, pgvector y Microsoft.Extensions.AI, con las cifras reales de medirlo contra 56 preguntas"
-description: "Cómo construí un asistente RAG sobre los posts de este blog con .NET 10, Aspire, PostgreSQL con pgvector y Microsoft.Extensions.AI: ingesta incremental, citas validadas, Groq con Ollama de reserva y qué medí con un golden set."
-date: 2027-01-07
+subtitle: "Un asistente que busca en mis posts, contesta con enlaces y se calla cuando no sabe. Medido con 56 preguntas."
+description: "Cómo montar con .NET 10 un asistente de IA que responde solo con los posts de tu blog, cita la fuente y dice «no lo sé». Con código y 56 preguntas de prueba."
+date: 2026-12-23
 topic: ia
 series: ia-dotnet
 published: false

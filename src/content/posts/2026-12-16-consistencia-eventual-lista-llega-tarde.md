@@ -5,7 +5,7 @@ description: "Qué es la consistencia eventual y cómo diseñar con ella en C#: 
 date: 2026-12-16
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Reservas una sala y la pantalla «Mi día» no muestra nada. Piensas que ha fallado y reservas otra vez. Ahora hay dos reservas, y un rato después la lista las enseña las dos. Nadie ha escrito mal ninguna línea: había una copia de los datos que iba con retraso, y la aplicación no lo tenía previsto.

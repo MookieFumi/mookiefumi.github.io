@@ -5,7 +5,7 @@ description: "Qué dice la ley de Conway, de dónde viene y qué evidencia hay: 
 date: 2026-12-26
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Te piden añadir catering a las reservas. En el repositorio, el cambio toca el controlador, el servicio, el modelo y un DTO. Y cada carpeta tiene un equipo propietario. Para cerrar una funcionalidad pequeña, tres equipos tienen que revisar.

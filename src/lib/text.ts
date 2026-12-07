@@ -1,16 +1,60 @@
 // Tiempo de lectura y extractos a partir del HTML ya renderizado de un post.
 
+// Raw-text elements whose content is dropped together with their tags.
+const RAW_TEXT_TAGS = ['script', 'style'];
+
+// Remove every tag, comment and script/style block in a single left-to-right
+// pass. Because the output is built as we go, removing one piece can never
+// leave a new tag behind, which a chain of regex replacements cannot promise.
+function removeMarkup(html: string): string {
+  const lower = html.toLowerCase();
+  let result = '';
+  let i = 0;
+
+  while (i < html.length) {
+    if (html[i] !== '<') {
+      result += html[i];
+      i += 1;
+      continue;
+    }
+
+    if (lower.startsWith('<!--', i)) {
+      const end = html.indexOf('-->', i + 4);
+      i = end === -1 ? html.length : end + 3;
+      continue;
+    }
+
+    const rawTag = RAW_TEXT_TAGS.find((tag) => {
+      const next = lower[i + 1 + tag.length];
+      return lower.startsWith(`<${tag}`, i) && (next === undefined || /[\s/>]/.test(next));
+    });
+    if (rawTag) {
+      const close = lower.indexOf(`</${rawTag}`, i);
+      const end = close === -1 ? -1 : html.indexOf('>', close);
+      i = end === -1 ? html.length : end + 1;
+      continue;
+    }
+
+    const end = html.indexOf('>', i);
+    if (end === -1) {
+      result += html.slice(i);
+      break;
+    }
+    i = end + 1;
+  }
+
+  return result;
+}
+
 function stripHtml(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<[^>]*>/g, '')
+  // Decode the entities once, with "&amp;" last so that "&amp;lt;" stays "&lt;".
+  return removeMarkup(html)
     .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'");
+    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&amp;/g, '&');
 }
 
 function words(text: string): string[] {

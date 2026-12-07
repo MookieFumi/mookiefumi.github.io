@@ -237,4 +237,4 @@ Un RAG fiable está hecho en su mayor parte de código normal alrededor del mode
 
 Lo que no he verificado: el comportamiento del fallback ante 429 y 5xx reales, y cuánto aguanta el índice más allá de unos pocos cientos de trozos (la ingesta lee de golpe los hash de todos los trozos y no los trae por tandas).
 
-Lo que falta: que cualquier lector pueda usarlo desde el propio blog, con una caja de preguntas en la web. Como esas consultas gastarían cuota del modelo remoto, haría falta limitar cuántas puede hacer cada persona y fijar un tope de gasto. Eso será otro post de la serie.
+El asistente no está abierto al público: solo funciona en mi ordenador. Con los embeddings y el modelo de reserva locales, se puede usar sin contratar ningún servicio de pago; el chat remoto solo se activa si configuras sus claves.

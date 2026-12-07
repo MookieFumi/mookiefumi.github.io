@@ -1,16 +1,27 @@
 // Tiempo de lectura y extractos a partir del HTML ya renderizado de un post.
 
 function stripHtml(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<[^>]*>/g, '')
+  // Remove markup until the text stops changing, so that removing one piece
+  // cannot leave behind a new one (for example "<scr<!-- -->ipt>").
+  let text = html;
+  let previous: string;
+
+  do {
+    previous = text;
+    text = text
+      .replace(/<script\b[\s\S]*?<\/script\b[^>]*>|<style\b[\s\S]*?<\/style\b[^>]*>/gi, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<[^>]*>/g, '');
+  } while (text !== previous);
+
+  // Decode the entities once, with "&amp;" last so that "&amp;lt;" stays "&lt;".
+  return text
     .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'");
+    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&amp;/g, '&');
 }
 
 function words(text: string): string[] {

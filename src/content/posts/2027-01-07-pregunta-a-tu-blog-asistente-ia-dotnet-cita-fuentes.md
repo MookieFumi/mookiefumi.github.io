@@ -8,11 +8,18 @@ series: ia-dotnet
 published: false
 ---
 
-Este blog tiene 99 ficheros en `src/content/posts/`. Solo 60 están publicados y se pueden leer. Si me preguntas cómo se usa `Directory.Packages.props`, sé en qué post está. Si le haces esa pregunta a un buscador del sitio, te devuelve una lista de enlaces y te toca abrirlos.
+Este blog, a la hora de escribir este artículo, tiene aproximdamente 99 ficheros en `src/content/posts/`. Solo 60 están publicados y se pueden leer. Si me preguntas cómo se usa `Directory.Packages.props`, sé en qué post está. Si le haces esa pregunta a un buscador del sitio, te devuelve una lista de enlaces y te toca abrirlos.
 
 Quería otra cosa: escribir la pregunta, recibir una respuesta corta y ver de qué post sale. Y, sobre todo, que cuando el blog no sabe algo diga «no lo sé» en lugar de inventárselo.
 
-Lo he construido con .NET 10 y cuatro piezas que explico según aparecen: Aspire (levanta todo el entorno de desarrollo), PostgreSQL con la extensión pgvector (guarda los datos y busca por parecido), Ollama (ejecuta modelos de IA en tu propio ordenador) y Microsoft.Extensions.AI (una capa común para hablar con cualquier modelo desde C#). El código está en [ai-ask-your-blog](https://github.com/MookieFumi/ai-ask-your-blog). Este es el primer post de una serie sobre IA en .NET, y el resto de la serie va a tirar de lo que se cuenta aquí.
+Lo he construido con .NET 10 y cuatro piezas que explico según aparecen: 
+
+* Aspire -> levanta todo el entorno de desarrollo)
+* PostgreSQL con la extensión pgvector -> guarda los datos y busca por parecido
+* Ollama -> ejecuta modelos de IA en tu propio ordenador
+* Microsoft.Extensions.AI -> una capa común para hablar con cualquier modelo con C#
+  
+El código está en [ai-ask-your-blog](https://github.com/MookieFumi/ai-ask-your-blog). Este es el primer post de una serie sobre IA en .NET, y el resto de la serie va a tirar de lo que se cuenta aquí.
 
 ## Lo que hace y lo que no
 
@@ -20,10 +27,10 @@ Es un RAG (*retrieval-augmented generation*, «generación apoyada en búsqueda�
 
 Las reglas que me puse:
 
-- Solo se indexan (se añaden al índice donde busca el asistente) los posts con `published: true` y sin `noindex`. Un post sin publicar no puede aparecer en una respuesta.
-- Cada respuesta lleva enlaces a los posts de donde sale.
-- Si no hay evidencia, la respuesta es «No lo sé: no he encontrado nada en el blog sobre esto».
-- Respuestas breves. Lo leo sobre todo en el móvil.
+* Solo se indexan, se añaden al índice donde busca el asistente, aquellos posts con `published: true` y sin `noindex`. Un post sin publicar no puede aparecer en una respuesta.
+* Cada respuesta lleva enlaces a los posts de donde sale.
+* Si no hay evidencia, la respuesta es «No lo sé: no he encontrado nada en el blog sobre esto».
+* Respuestas breves. Lo leo sobre todo en el móvil.
 
 Hay dos caminos, y conviene verlos por separado: indexar los posts, que en el código se llama «ingesta» (se hace de vez en cuando) y responder una pregunta (se hace cada vez).
 
@@ -36,10 +43,10 @@ Hay dos caminos, y conviene verlos por separado: indexar los posts, que en el c�
 
 Aspire es un conjunto de herramientas de .NET para levantar con un solo comando una aplicación y todo lo que necesita (bases de datos, contenedores, otros servicios) y vigilarlo desde un panel web. El AppHost es el proyecto donde se describe ese entorno. El mío levanta PostgreSQL con pgvector, Ollama con dos modelos y la API. Con `dotnet run` sobre el AppHost aparece todo en el dashboard de Aspire:
 
-- `postgres` y `blog-db`: la base de datos, con un volumen (un disco persistente de Docker) para no perder el índice.
-- `ollama`, `local-embedding-model` (`nomic-embed-text`) y `local-chat-model` (`llama3.2:3b`).
-- `api`, que espera a que los modelos estén listos.
-- `remote-chat`, solo si has configurado un proveedor remoto. Es un recurso solo informativo: no tiene health check (una comprobación periódica de que el servicio responde) para que esa comprobación no gaste la cuota gratuita del proveedor.
+* `postgres` y `blog-db`: la base de datos, con un volumen (un disco persistente de Docker) para no perder el índice.
+* `ollama`, `local-embedding-model` (`nomic-embed-text`) y `local-chat-model` (`llama3.2:3b`).
+* `api`, que espera a que los modelos estén listos.
+* `remote-chat`, solo si has configurado un proveedor remoto. Es un recurso solo informativo: no tiene health check (una comprobación periódica de que el servicio responde) para que esa comprobación no gaste la cuota gratuita del proveedor.
 
 Los embeddings (que explico en la siguiente sección) siempre son locales. El chat puede ser remoto, en un servicio como Groq u OpenRouter que alquila modelos grandes por internet y acepta el mismo formato de peticiones que OpenAI, con Ollama como reserva. Mi PC tiene 16 GB y no tiene GPU, así que todo lo que pasa por Ollama es lento.
 
@@ -66,17 +73,13 @@ foreach (var (title, text) in SplitSections(post.Body))
 }
 ```
 
-En la última línea, lo que se embebe lleva delante «título del post > sección». Un trozo que dice «usa tres reintentos» sin ese contexto se parece a cualquier post sobre reintentos.
-
-La URL pública sale del nombre del fichero (`https://mookiefumi.com/{nombre-sin-extensión}`), no del modelo.
-
 ## 2. Una ingesta que no repite trabajo
 
 La primera ingesta tarda unos cinco minutos en mi equipo. No quiero repetirlos cada vez que cambio una coma. El `IngestService` guarda el hash de cada post (una huella corta, SHA-256, que cambia si cambia una sola letra del texto) y, en la siguiente pasada:
 
-- salta los posts con el mismo hash y todos sus trozos guardados;
-- reemplaza los que han cambiado, o los que quedaron a medias;
-- borra del índice los que ya no están publicados.
+* salta los posts con el mismo hash y todos sus trozos guardados;
+* reemplaza los que han cambiado, o los que quedaron a medias;
+* borra del índice los que ya no están publicados.
 
 Con la última regla, si despublico un post y vuelvo a ingerir, desaparece del índice.
 
@@ -181,9 +184,9 @@ Lo que no he verificado: qué excepción lanza exactamente cada cliente ante un 
 
 Datos de mi equipo, un PC con 16 GB y sin GPU:
 
-- La infraestructura en Docker tarda en arrancar.
-- La primera ingesta: unos 5 minutos.
-- Con `llama3.2:3b` local, Ollama llegó a usar el 870 % de CPU y Docker 3,6 GB de memoria. Con eso aparecieron los timeouts y los 500 de la API.
+* La infraestructura en Docker tarda en arrancar.
+* La primera ingesta: unos 5 minutos.
+* Con `llama3.2:3b` local, Ollama llegó a usar el 870 % de CPU y Docker 3,6 GB de memoria. Con eso aparecieron los timeouts y los 500 de la API.
 
 El modelo local sirve para probar que todo encaja. Para usarlo de verdad, una máquina así necesita el remoto.
 
@@ -208,8 +211,8 @@ Para tener más base, amplié el golden a 56 sobre los 60 posts indexados: 43 co
 
 Las 13 preguntas sin respuesta recibieron un «no lo sé». Los temas que solo están en posts sin publicar no se filtraron a ninguna respuesta. Fallaron dos preguntas con respuesta en el blog:
 
-- La 26, sobre la explosión cartesiana y `AsSplitQuery`. Es un fallo de recuperación: el trozo del post no llegó entre los cinco primeros (el mejor tuvo 0,636), y sin evidencia el asistente contestó «no lo sé».
-- La 28, que mezcla dos temas (los tres tipos de probe de Kubernetes y el apagado ordenado de un pod). Según el informe del runner, el post esperado sí aparece entre los trozos recuperados, con la mejor puntuación en 0,848. El fallo está en la respuesta: no cita el post esperado y contesta «no lo sé». Es el límite de una pregunta que necesita juntar dos posts con solo cinco trozos.
+* La 26, sobre la explosión cartesiana y `AsSplitQuery`. Es un fallo de recuperación: el trozo del post no llegó entre los cinco primeros (el mejor tuvo 0,636), y sin evidencia el asistente contestó «no lo sé».
+* La 28, que mezcla dos temas (los tres tipos de probe de Kubernetes y el apagado ordenado de un pod). Según el informe del runner, el post esperado sí aparece entre los trozos recuperados, con la mejor puntuación en 0,848. El fallo está en la respuesta: no cita el post esperado y contesta «no lo sé». Es el límite de una pregunta que necesita juntar dos posts con solo cinco trozos.
 
 ### El umbral que no existe
 
@@ -217,27 +220,13 @@ Mi plan era calibrar `MinScore`: poner un umbral que separase las preguntas resp
 
 Lo dejé en 0,5. Sirve para descartar lo que no tiene nada que ver y ahorrar la llamada al modelo. Decidir si el contexto responde de verdad se lo dejo al modelo, con la instrucción `found=false`.
 
-## Lo que me costó
-
-Cosas que no estaban en ninguna guía y que me hicieron perder tiempo:
-
-- dotnetup y `DOTNET_ROOT`. Instalé el SDK con dotnetup, que lo deja en `~/.local/share/dotnetup`, y el ejecutable nativo del AppHost no lo encontraba. Hay que definir `DOTNET_ROOT`.
-- Parámetros vacíos de Aspire. Los parámetros del chat remoto son opcionales, pero si faltaban o estaban vacíos el AppHost fallaba sin dejar claro por qué. Ahora el AppHost solo los declara si `chat-endpoint`, `chat-model` y `chat-api-key` tienen valor, e imprime qué nombres le faltan, nunca los valores.
-- El registro en DI de la colección vectorial. `GetCollection` devuelve una subclase del proveedor y mis clases piden `VectorStoreCollection<string, BlogChunk>`. Hay que registrarla explícitamente con el tipo abstracto.
-- La contraseña de Postgres que cambia sola. Al renombrar el recurso, Aspire generó otra contraseña y el volumen conservó la antigua: `password authentication failed for user "postgres"`. Ahora la contraseña es un parámetro explícito.
-- Un modelo de Groq que desapareció. `llama-3.3-70b-versatile` empezó a devolver un 404 y la API respondía 500 aunque Ollama estaba disponible. De ahí que 401, 403 y 404 pasen al siguiente proveedor, registrando el error.
-
 ## Cuándo no te hace falta
 
-- Si tu contenido cabe en el contexto del modelo (unas pocas páginas), pásaselo entero. Un RAG añade piezas que pueden fallar.
-- Si necesitas encontrar una frase exacta, un buscador de texto completo la encuentra mejor que un embedding.
-- Si no vas a medirlo, no lo publiques. Sin golden set no sabes si un cambio de modelo o de tamaño de trozo empeora algo.
-- Si tu contenido cambia a diario y es privado, piensa antes dónde van los datos: aquí los embeddings son locales, pero la pregunta y los trozos recuperados viajan a Groq.
+* Si tu contenido cabe en el contexto del modelo (unas pocas páginas), pásaselo entero. Un RAG añade piezas que pueden fallar.
+* Si necesitas encontrar una frase exacta, un buscador de texto completo la encuentra mejor que un embedding.
+* Si no vas a medirlo, no lo publiques. Sin golden set no sabes si un cambio de modelo o de tamaño de trozo empeora algo.
+* Si tu contenido cambia a diario y es privado, piensa antes dónde van los datos: aquí los embeddings son locales, pero la pregunta y los trozos recuperados viajan a Groq.
 
 ## Resumen
 
 Un RAG fiable está hecho en su mayor parte de código normal alrededor del modelo: trozos con el título delante, un hash para no reindexar, un umbral mínimo, citas filtradas contra lo recuperado y URLs que salen de los metadatos. Con ese andamiaje, el asistente acertó 54 de las 56 preguntas del golden usando Groq como modelo de chat.
-
-Lo que no he verificado: el comportamiento del fallback ante 429 y 5xx reales, y cuánto aguanta el índice más allá de unos pocos cientos de trozos (la ingesta lee de golpe los hash de todos los trozos y no los trae por tandas).
-
-El asistente no está abierto al público: solo funciona en mi ordenador. Con los embeddings y el modelo de reserva locales, se puede usar sin contratar ningún servicio de pago; el chat remoto solo se activa si configuras sus claves.

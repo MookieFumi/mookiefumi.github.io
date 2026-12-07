@@ -67,6 +67,10 @@ Los hooks no se pueden «olvidar»: los ejecuta Claude Code, no el modelo. Las s
 9. **Publicar:** `/publish-post <slug>`. Pasa los tres revisores, para si hay bloqueantes, pide confirmación, cambia a `published: true`, valida, hace el commit y crea el borrador de LinkedIn en Typefully **sin programar**. Después: push, PR y merge con squash.
 10. **Programar:** un post con `published: true` y una fecha futura no sale en el sitio hasta ese día. Lo decide `getPublishedPosts` (`src/lib/posts.ts`) con la fecha de hoy en España, y `deploy.yml` reconstruye el sitio cada día a las 06:00 UTC (07:00 u 08:00 en España). Así que se puede fusionar el `published: true` con antelación. Si hay que adelantar uno, se lanza `Deploy to GitHub Pages` a mano desde la pestaña Actions.
 
+### Vista previa de borradores
+
+Los posts con `published: false` (o con fecha futura, cuando se programan por fecha) se pueden leer en la web con el mismo diseño que uno publicado: `https://mookiefumi.com/preview/` es el índice de borradores y `/preview/<id-del-post>` cada uno. No hay enlaces hacia esas rutas, llevan `noindex`, están en `Disallow` de `robots.txt` y no entran en la portada, los listados, el sitemap ni el RSS. Cada página muestra el aviso «Borrador / vista previa». Los enlaces de un borrador a otros borradores no se comprueban en `check-links.mjs`.
+
 ### Lo que no se hace
 
 - Renombrar o borrar un post publicado: su nombre es la URL. El hook lo bloquea; si de verdad hace falta, ver la sección de hooks de [`claude-code.md`](claude-code.md).

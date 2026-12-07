@@ -27,3 +27,6 @@
 - id: owasp-api
   name: OWASP API Security Top 10 en .NET
   description: Los riesgos del OWASP API Security Top 10 uno a uno, cómo aparecen en una API de ASP.NET Core con EF Core y cómo se corrigen y se prueban, sobre el código de entry-hub.
+- id: ia-dotnet
+  name: IA en .NET
+  description: Asistentes y agentes de IA construidos con .NET, Aspire y Microsoft.Extensions.AI, con lo que se mide, lo que falla y los casos en que no conviene usarlos.

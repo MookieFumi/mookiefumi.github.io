@@ -1720,3 +1720,19 @@ a.chip:hover {
 .footer-link:hover {
   color: var(--color-link-hover);
 }
+
+/* Aviso de la vista previa de borradores (/preview/<id>). */
+.preview-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  background: var(--topic-aspnet);
+  color: var(--brand-ink);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.preview-banner a { color: inherit; text-decoration: underline; }
+.preview-banner code { background: transparent; color: inherit; padding: 0; }

@@ -16,9 +16,7 @@ function todayInSpain(): string {
 // por nombre de fichero.
 export async function getPublishedPosts(): Promise<Post[]> {
   const today = todayInSpain();
-  // `SHOW_DRAFTS=1 pnpm dev` also lists drafts and future posts, to review them in the browser.
-  const showDrafts = import.meta.env.DEV && process.env.SHOW_DRAFTS === '1';
-  const posts = await getCollection('posts', ({ data }) => showDrafts || (data.published && isoDate(data.date) <= today));
+  const posts = await getCollection('posts', ({ data }) => data.published && isoDate(data.date) <= today);
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.id.localeCompare(a.id));
 }
 

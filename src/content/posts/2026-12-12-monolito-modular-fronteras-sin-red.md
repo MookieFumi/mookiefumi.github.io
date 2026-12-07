@@ -5,7 +5,7 @@ description: "Qué es un monolito modular en .NET y cómo imponer fronteras con 
 date: 2026-12-12
 topic: desarrollo
 series: concepts
-published: true
+published: false
 ---
 
 En un monolito, catering puede leer la lista de reservas. Es la misma aplicación, la misma memoria y el mismo proyecto. Un día, para tapar un caso, el código de catering marca como cancelada una reserva de la sala de Berlín, que no tiene cocina. Funciona, y nadie lo ve en la revisión porque está dentro de `CateringService` y no en el módulo de reservas.

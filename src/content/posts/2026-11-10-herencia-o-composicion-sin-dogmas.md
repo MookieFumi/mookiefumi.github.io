@@ -5,7 +5,7 @@ description: "Cuándo usar herencia y cuándo composición en C#, con un ejemplo
 date: 2026-11-10
 topic: desarrollo
 series: concepts
-published: true
+published: false
 ---
 
 Tienes una aplicación para reservar salas de reuniones. Hay salas con videoconferencia y salas con pizarra, así que creas dos clases que heredan de `Room`. Funciona hasta que alguien pide la sala de Berlín, que tiene las dos cosas.

@@ -16,8 +16,11 @@ interface Props {
   // Post anterior (más antiguo) y siguiente (más reciente).
   previous?: Post;
   next?: Post;
+  // Vista previa de un borrador (`/preview/<id>`): lleva un aviso, no se indexa y
+  // no enlaza a imágenes de compartir ni a posts anteriores o siguientes.
+  preview?: boolean;
 }
-const { post, previous, next } = Astro.props;
+const { post, previous, next, preview = false } = Astro.props;
 const { title, subtitle, description, date, updated, canonicalPost, lang, noindex } = post.data;
 const html = postHtml(post);
 const topic = await getEntry(post.data.topic);
@@ -40,7 +43,13 @@ const related = showSeries
       .sort((a, b) => Math.abs(a.data.date.valueOf() - date.valueOf()) - Math.abs(b.data.date.valueOf() - date.valueOf()))
       .slice(0, 3);
 ---
-<Base title={title} description={description ?? subtitle ?? metaDescription(html)} article canonical={canonicalPost && `/${canonicalPost}`} published={date} modified={updated ?? date} image={`/og/${post.id}.png`} lang={lang} noindex={noindex} section={topic?.data.name} sectionId={topic?.id}>
+<Base title={title} description={description ?? subtitle ?? metaDescription(html)} article canonical={canonicalPost && `/${canonicalPost}`} published={date} modified={updated ?? date} image={preview ? undefined : `/og/${post.id}.png`} lang={lang} noindex={noindex || preview} section={topic?.data.name} sectionId={topic?.id}>
+  {preview && (
+    <div class="preview-banner" role="status">
+      <strong>Borrador / vista previa</strong>
+      <span>No es público: sale el {formatDate(date)} (<code>{post.id}</code>). <a href="/preview/">Ver todos los borradores</a></span>
+    </div>
+  )}
   <article class={`topic-${post.data.topic.id}`}>
     <header class="post-hero container-narrow">
       <div class="window">

@@ -65,7 +65,7 @@ Los hooks no se pueden «olvidar»: los ejecuta Claude Code, no el modelo. Las s
 7. **Validación:** el hook ejecuta `pnpm check` al final de cada turno que tocó `src/`. Antes del PR, ejecuta `pnpm build` y `node scripts/check-links.mjs`.
 8. **PR** con `feat(posts): add post on <tema>`. Si el post sale más adelante, puede fusionarse con `published: false`.
 9. **Publicar:** `/publish-post <slug>`. Pasa los tres revisores, para si hay bloqueantes, pide confirmación, cambia a `published: true`, valida, hace el commit y crea el borrador de LinkedIn en Typefully **sin programar**. Después: push, PR y merge con squash.
-10. **Programar:** un post con `published: true` y una fecha futura no sale en el sitio hasta ese día. Lo decide `getPublishedPosts` (`src/lib/posts.ts`) con la fecha de hoy en España, y `deploy.yml` reconstruye el sitio cada día a las 06:00 UTC (07:00 u 08:00 en España). Así que se puede fusionar el `published: true` con antelación. Si hay que adelantar uno, se lanza `Deploy to GitHub Pages` a mano desde la pestaña Actions.
+10. **Programar:** un post con `published: true` y una fecha futura no sale en el sitio hasta ese día. Lo decide `getPublishedPosts` (`src/lib/posts.ts`) con la fecha de hoy en España, y `deploy.yml` reconstruye el sitio cada día a las 06:00 UTC (07:00 u 08:00 en España). Así que se puede fusionar el `published: true` con antelación. Si hay que adelantar uno, se lanza `Deploy to GitHub Pages` a mano desde la pestaña Actions. Para revisar en el navegador un borrador o un post con fecha futura, `SHOW_DRAFTS=1 pnpm dev` los incluye (solo en local, nunca en el build).
 
 ### Lo que no se hace
 

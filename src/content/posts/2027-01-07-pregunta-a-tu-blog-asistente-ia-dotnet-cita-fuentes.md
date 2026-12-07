@@ -66,7 +66,7 @@ foreach (var (title, text) in SplitSections(post.Body))
 }
 ```
 
-El detalle que más importa es la última línea: lo que se embebe lleva delante «título del post > sección». Un trozo que dice «usa tres reintentos» sin ese contexto se parece a cualquier post sobre reintentos.
+En la última línea, lo que se embebe lleva delante «título del post > sección». Un trozo que dice «usa tres reintentos» sin ese contexto se parece a cualquier post sobre reintentos.
 
 La URL pública sale del nombre del fichero (`https://mookiefumi.com/{nombre-sin-extensión}`), no del modelo.
 
@@ -109,7 +109,7 @@ El `top` es 5. El nombre de la colección lleva la dimensión y una versión (`b
 
 ## 4. Citas que el modelo no puede inventar
 
-Aquí está lo que más me importaba. Los modelos pequeños inventan URLs con soltura, así que el modelo no escribe ninguna. Le paso los trozos numerados y le pido un JSON:
+El modelo no escribe ninguna URL. Le paso los trozos numerados y le pido un JSON:
 
 ```csharp
 private const string SystemPrompt = """
@@ -201,7 +201,7 @@ La primera versión tenía 21 preguntas. Estos son los resultados sobre ellas:
 
 Con Groq salieron las 21 bien. Lo que no cambió es más revelador: la recuperación es idéntica con los dos modelos. Buscar los trozos correctos es trabajo de los embeddings, que son los mismos; el modelo grande solo mejora la redacción y la decisión de abstenerse.
 
-Y los fallos del modelo local enseñaron más que los aciertos:
+Los fallos del modelo local:
 
 - Una pregunta mal puesta en el golden. Preguntaba por Redis y la marqué como «sin respuesta». El blog sí la respondía, y el asistente tenía razón. Un golden set también se revisa.
 - Un «no lo sé» con la respuesta delante. En la pregunta 13 la recuperación acertó, el contexto tenía la respuesta, y el modelo de 3B dijo que no lo sabía. Es un fallo de generación, y es el que más me preocupa de un modelo pequeño: abstenerse por exceso de prudencia pasa desapercibido.

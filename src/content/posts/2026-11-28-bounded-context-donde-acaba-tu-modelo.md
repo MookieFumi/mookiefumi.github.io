@@ -5,7 +5,7 @@ description: "Qué es un bounded context en Domain-Driven Design con el ejemplo 
 date: 2026-11-28
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 En [entry-hub](https://github.com/mookie-studio/entry-hub), la palabra *booking* aparece en dos sitios: en la API que gestiona las reservas de salas y en un servicio aparte que avisa al organizador cuando una reunión está a punto de empezar. Es la misma reserva, pero cada uno ve otra cosa.

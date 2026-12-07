@@ -5,7 +5,7 @@ description: "Entidades y value objects en C# con un ejemplo de reservas de sala
 date: 2026-11-30
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Dos personas reservan la sala de Lisboa a la misma hora, con el mismo título y el mismo organizador. Los datos son idénticos. ¿Son la misma reserva?

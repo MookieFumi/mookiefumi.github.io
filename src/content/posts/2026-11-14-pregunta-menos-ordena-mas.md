@@ -5,7 +5,7 @@ description: "Tell, don't ask y la ley de Demeter en C# con un ejemplo de reserv
 date: 2026-11-14
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 ¿Sirve esta sala para esta reserva? Para contestarlo hay que mirar si la sala está activa, si caben los asistentes y si tiene el equipamiento que se pidió. En muchas bases de código esa respuesta es una condición de tres líneas, escrita donde hizo falta y copiada donde volvió a hacer falta.

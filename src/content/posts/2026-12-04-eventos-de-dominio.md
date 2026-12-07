@@ -5,7 +5,7 @@ description: "Qué son los eventos de dominio en DDD y cómo usarlos en C# con u
 date: 2026-12-04
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Cancelar una reserva es cambiar un valor. Pero cuando alguien lo hace en producción hay que avisar al organizador, liberar el pedido de catering y quitar el evento del calendario. Y el sitio más cómodo para añadir todo eso es el propio método `Cancel`.

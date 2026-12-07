@@ -5,7 +5,7 @@ description: "Qué es un agregado en DDD y cómo diseñarlo en C# con un ejemplo
 date: 2026-12-02
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Dos reuniones se solapan en la sala de Lisboa, de 10:00 a 11:00 y de 10:30 a 11:30, y las dos están guardadas. El servicio de reservas rechaza los solapes, y hasta tiene un test que lo demuestra. Lo que pasa es que la segunda reunión no entró por el servicio, sino por el importador de calendarios.

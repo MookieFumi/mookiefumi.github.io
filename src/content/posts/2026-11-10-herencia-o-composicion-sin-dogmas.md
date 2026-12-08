@@ -1,18 +1,20 @@
 ---
-title: "Herencia o composición sin dogmas: cuándo cada una"
-subtitle: La sala de Berlín tiene videoconferencia y pizarra, y tu jerarquía de clases solo sabe de una de las dos
-description: "Cuándo usar herencia y cuándo composición en C#, con un ejemplo de salas de reuniones que se ejecuta: qué se rompe con la herencia, qué dice el libro de GoF y tres preguntas para decidir."
+title: "Herencia o composición: ser o tener"
+subtitle: La sala de Berlín tiene videoconferencia y pizarra, y con herencia solo puede ser una de las dos
+description: "Diferencia entre herencia y composición en C# con un ejemplo de salas de reuniones: dónde se atasca la herencia, cómo lo resuelve la composición y cuándo heredar sigue siendo lo correcto."
 date: 2026-11-10
 topic: desarrollo
 series: concepts
 published: true
 ---
 
-Tienes una aplicación para reservar salas de reuniones. Hay salas con videoconferencia y salas con pizarra, así que creas dos clases que heredan de `Room`. Funciona hasta que alguien pide la sala de Berlín, que tiene las dos cosas.
+Con la herencia, una clase *es* un tipo de otra y recibe lo que esa otra sabe hacer. Con la composición, una clase *tiene* otros objetos y les encarga el trabajo.
 
-## Lo que pasa con la herencia
+Las dos sirven para reutilizar código. La diferencia se nota cuando algo necesita combinar dos comportamientos.
 
-Esto es lo que tienes:
+## La sala que necesita ser dos cosas
+
+Tienes una aplicación para reservar salas de reuniones. Unas tienen videoconferencia y otras pizarra, así que creas dos clases que heredan de `Room`:
 
 ```csharp
 public abstract class Room(string name, int capacity)
@@ -39,7 +41,9 @@ public class WhiteboardRoom(string name, int capacity) : Room(name, capacity)
 }
 ```
 
-C# solo deja heredar de una clase. Berlín no puede ser a la vez `VideoConferenceRoom` y `WhiteboardRoom`, así que creas una tercera, `VideoConferenceWhiteboardRoom`, y copias dentro los dos métodos. Para usar el equipamiento, el código que recibe una `Room` tiene que averiguar de qué clase concreta se trata:
+Funciona hasta que llega la sala de Berlín, que tiene las dos cosas. C# solo deja heredar de una clase, así que creas una tercera, `VideoConferenceWhiteboardRoom`, y copias dentro los dos métodos.
+
+Además, quien recibe una `Room` tiene que averiguar de qué clase es antes de poder usarla:
 
 ```csharp
 foreach (var room in rooms)
@@ -60,16 +64,16 @@ foreach (var room in rooms)
 }
 ```
 
-Con tres salas la salida es la esperada. El problema aparece al crecer: con un tipo de equipamiento nuevo, por ejemplo una pantalla interactiva, necesitas una clase por cada combinación posible. Con `n` tipos son `2ⁿ` combinaciones, y con tres ya son ocho. Cada combinación repite código y añade un `case` a cada `switch` de la aplicación.
+Si además llega una pantalla interactiva, hay hasta ocho combinaciones posibles, y cada una que exista es otra clase y otro `case`.
 
-## La composición
+## La sala tiene equipamiento
 
-La alternativa es que la sala *tenga* su equipamiento en lugar de *ser* un tipo concreto de sala:
+Con composición hay una sola clase `Room`, que recibe su equipamiento al crearse. Lo único que necesita saber de cada pieza es que se puede preparar:
 
 ```csharp
 public interface IEquipment
 {
-    string Name { get; }
+    string Prepare(string roomName);
 }
 
 public sealed class Room(string name, int capacity, params IEquipment[] equipment)
@@ -78,16 +82,26 @@ public sealed class Room(string name, int capacity, params IEquipment[] equipmen
 
     public int Capacity { get; } = capacity;
 
-    public IReadOnlyCollection<IEquipment> Equipment { get; } = equipment;
-
-    public T? Find<T>() where T : class, IEquipment
+    public IEnumerable<string> Prepare()
     {
-        return Equipment.OfType<T>().FirstOrDefault();
+        return equipment.Select(item => item.Prepare(Name));
     }
 }
 ```
 
-`VideoSystem` y `Whiteboard` implementan `IEquipment` y cada una guarda su comportamiento. Ahora Berlín no necesita una clase propia:
+Cada equipamiento guarda su propio comportamiento. Este es el de la pizarra, y el de la videoconferencia sigue la misma forma:
+
+```csharp
+public sealed class Whiteboard : IEquipment
+{
+    public string Prepare(string roomName)
+    {
+        return $"{roomName}: whiteboard captured";
+    }
+}
+```
+
+Berlín ya no necesita una clase propia, y el `switch` desaparece:
 
 ```csharp
 var rooms = new[]
@@ -97,44 +111,24 @@ var rooms = new[]
     new Room("Berlin", 12, new VideoSystem(), new Whiteboard()),
 };
 
-foreach (var room in rooms)
+foreach (var line in rooms.SelectMany(room => room.Prepare()))
 {
-    if (room.Find<VideoSystem>() is { } video)
-    {
-        Console.WriteLine($"{room.Name}: {video.StartCall($"https://meet.example/{room.Name.ToLowerInvariant()}")}");
-    }
-
-    if (room.Find<Whiteboard>() is { } whiteboard)
-    {
-        Console.WriteLine($"{room.Name}: {whiteboard.Capture()}");
-    }
+    Console.WriteLine(line);
 }
 ```
 
-Las tres salas hacen lo mismo que con la jerarquía. Una pantalla interactiva pasa a ser una clase más y una línea al construir la sala, sin tocar `Room` ni los bucles que ya existen.
+La salida es la misma que con la herencia. La pantalla interactiva sería una clase que implementa `IEquipment` y un argumento más al crear la sala, sin tocar `Room` ni el bucle.
 
-## Lo que dice el origen
+## Lo que cuesta la composición
 
-El consejo viene de *Design Patterns*, el libro de la «banda de los cuatro» (Gamma, Helm, Johnson y Vlissides). En el capítulo 1 lo presentan como su segundo principio de diseño:
+El consejo viene de *Design Patterns*, el libro de la «banda de los cuatro»: «Favor object composition over class inheritance». Los autores explican que la herencia ata la clase hija a los detalles de la clase padre. También avisan del precio de la composición: hay más objetos y, para entender qué hace el sistema, tienes que mirar cómo se combinan.
 
-> Favor object composition over class inheritance.
+En el ejemplo, para saber qué pasa al preparar Berlín ya no basta con abrir una clase: hay que mirar con qué se creó.
 
-La razón que dan es que la herencia expone al hijo a los detalles de la clase padre («inheritance breaks encapsulation»), y que el vínculo se fija al compilar, así que no puedes cambiarlo en tiempo de ejecución. Con la composición los objetos se relacionan solo por su interfaz.
+## Cuándo heredar
 
-Pocas veces se cita el resto del párrafo. Los propios autores dicen que la composición cuesta algo: hay más objetos y el comportamiento del sistema depende de cómo se relacionan, en lugar de estar definido en una sola clase. Y añaden que la herencia y la composición «trabajan juntas» (en el original, «work together»).
+Hereda cuando la relación sea de verdad «es un» y todo el código que usa la clase padre funcione igual con la hija. `ArgumentNullException` hereda de `ArgumentException` y no sorprende a nadie, porque un argumento nulo es un argumento inválido.
 
-## Cuándo la herencia sigue siendo la respuesta
-
-Heredar tiene sentido cuando la relación es de verdad «es un» y cualquier código que use el padre funciona igual con el hijo. `ArgumentNullException` hereda de `ArgumentException` y nadie se sorprende: un argumento nulo es un argumento inválido. Joshua Bloch defiende lo mismo en *Effective Java*: la herencia de implementación solo se justifica cuando existe un subtipo real, y aun así es frágil si el padre no se diseñó para ser extendido.
-
-En el ejemplo de las salas, heredar de `Room` estaba bien. Lo que falló fue usar la herencia para modelar el equipamiento, que se combina.
-
-## Tres preguntas para decidir
-
-1. ¿Es un «es un» o un «tiene»? Una sala *tiene* pizarra; no *es* una pizarra.
-2. ¿Las variantes se combinan? Si una sala puede tener dos cosas a la vez, la herencia simple no da para tanto.
-3. ¿Puede cambiar con el tiempo? Si mañana instalan una pantalla en Lisboa, con herencia tendrías que cambiar su clase.
-
-Si las tres respuestas apuntan a «tiene», combinan y cambian, usa composición. Si es un «es un» estable y el padre está pensado para extenderse, hereda sin culpa.
+Yo uso composición cuando las variantes se pueden combinar o cambiar con el tiempo, como en una sala que hoy tiene pizarra y mañana puede estrenar pantalla. Para heredar quiero un «es un» que vaya a seguir siéndolo.
 
 El código de las dos versiones, para ejecutar y comparar, está en la carpeta [`01-composition`](https://github.com/MookieFumi/concept-pills/tree/main/01-composition) de concept-pills.

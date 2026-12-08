@@ -42,13 +42,13 @@ Fowler añade el efecto práctico: si diseñas una arquitectura en contra de la 
 
 ## Dar la vuelta a la ley
 
-La consecuencia es obvia: si la arquitectura copia a la organización, organiza a la gente para obtener la arquitectura que quieres. Thoughtworks lo llamó *Inverse Conway Maneuver* y lo recomendó en su Radar en 2014 y 2015, en la categoría «Trial», no «Adopt», y hoy ya no está en la edición vigente. Microsoft, en su guía de microservicios para .NET, habla de «reverse»: a veces hay que construir las fronteras como quieres que se organice la empresa. Una nota de vocabulario: el nombre de Fowler y Thoughtworks es *Inverse*.
+La consecuencia es obvia: si la arquitectura copia a la organización, organiza a la gente para obtener la arquitectura que quieres. Thoughtworks lo llamó *Inverse Conway Maneuver* y lo recomendó en su Radar en 2014 y 2015, en la categoría «Trial», no «Adopt», y hoy ya no está en la edición vigente. Microsoft, en su guía de microservicios para .NET, habla de «reverse»: a veces hay que trazar los límites entre servicios como quieres que se organice la empresa. Una nota de vocabulario: el nombre de Fowler y Thoughtworks es *Inverse*.
 
 Fowler avisa de que no es omnipotente. Si tienes un sistema existente con una arquitectura rígida, reorganizar los equipos no basta para cambiarla.
 
 ## Conectarlo con lo anterior
 
-Esta serie ya apuntaba a la ley sin nombrarla. Un [bounded context](/2026-11-28-bounded-context-donde-acaba-tu-modelo) se delimita muchas veces por la cultura de un grupo de personas, porque el lenguaje cambia donde cambia quien lo habla. Un módulo de un [monolito modular](/2026-12-12-monolito-modular-fronteras-sin-red) con propietario evita que catering decida sobre reservas. Un slice con dueño es una funcionalidad que un equipo puede terminar sin pedir permiso a otros tres.
+Esta serie ya apuntaba a la ley sin nombrarla. Un [bounded context](/2026-11-28-bounded-context-donde-acaba-tu-modelo) se delimita muchas veces por la cultura de un grupo de personas, porque el lenguaje cambia donde cambia quien lo habla. Un módulo de un [monolito modular](/2026-12-12-monolito-modular-cada-modulo-a-lo-suyo) con propietario evita que catering decida sobre reservas. Un slice con dueño es una funcionalidad que un equipo puede terminar sin pedir permiso a otros tres.
 
 ## Cuándo la ley te ayuda y cuándo no
 

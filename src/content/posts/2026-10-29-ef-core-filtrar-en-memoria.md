@@ -39,7 +39,7 @@ var pending = await db.Orders
 
 Ahora EF genera `WHERE "o"."Status" = 'Pending' AND "o"."CustomerId" = 7` y la base de datos usa el índice que tenga para ello.
 
-## El principio: dónde está la frontera
+## El principio: dónde acaba el SQL y empieza la memoria
 
 Una consulta de EF Core es una expresión que se construye con operadores (`Where`, `OrderBy`, `Select`...) mientras sigue siendo `IQueryable`. En el momento en que la materializas (`ToList`, `ToArray`, `AsEnumerable`, un `foreach`...) EF la traduce a SQL y la ejecuta. Todo lo que escribas después es LINQ en memoria, sobre los datos que ya llegaron.
 

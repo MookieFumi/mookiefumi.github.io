@@ -5,7 +5,7 @@ description: "Qué es la idempotencia en APIs y cómo aplicarla en C# con una Id
 date: 2026-12-18
 topic: desarrollo
 series: concepts
-published: true
+published: false
 ---
 
 El usuario pulsa «Reservar» y la respuesta tarda. Pulsa otra vez, o el cliente HTTP, al no recibir nada, reintenta por su cuenta. La primera petición había llegado y se había procesado, así que ahora la sala de Lisboa tiene dos reservas «Planning» a la misma hora, con identificadores distintos.

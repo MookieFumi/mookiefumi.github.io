@@ -4,7 +4,7 @@ subtitle: "Auditoría, SQL, conexiones, transacciones, materialización, LINQ e 
 description: "Los siete tipos de interceptores de Entity Framework Core con un ejemplo ejecutado de cada uno: SaveChanges, comandos, conexiones, transacciones, materialización, expresiones LINQ y resolución de identidad."
 date: 2026-12-30
 topic: dotnet
-published: true
+published: false
 ---
 
 Si has usado un interceptor de EF Core, casi seguro fue para rellenar `CreatedOn` y `UpdatedOn` antes de guardar. Es el ejemplo de todos los tutoriales. Pero EF Core tiene siete interfaces de interceptor, y cada una se engancha en un momento distinto: guardar, ejecutar un comando, abrir una conexión, cerrar una transacción, construir una entidad, traducir un LINQ o resolver una clave duplicada.

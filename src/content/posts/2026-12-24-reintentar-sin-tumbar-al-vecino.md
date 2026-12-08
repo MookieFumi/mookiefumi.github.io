@@ -5,7 +5,7 @@ description: "Resiliencia en .NET con Polly: timeouts, reintentos con backoff y 
 date: 2026-12-24
 topic: desarrollo
 series: concepts
-published: true
+published: false
 ---
 
 El servicio de calendario con el que se sincronizan las reservas se cae. Tu endpoint reintenta tres veces. También el servicio que lo llama, y el cliente HTTP que hay debajo, cada uno con su «por si acaso». Nadie ha hecho nada raro, pero ya no hay una llamada fallida por petición, sino sesenta y cuatro.

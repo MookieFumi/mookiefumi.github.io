@@ -5,7 +5,7 @@ description: "Qué es el patrón Transactional Outbox y cómo implementarlo en C
 date: 2026-12-20
 topic: desarrollo
 series: concepts
-published: true
+published: false
 ---
 
 Guardas la reserva en la base de datos y, justo después, publicas un mensaje para que catering y recordatorios se enteren. Si el broker está caído en ese segundo, la petición falla, pero la reserva ya está guardada. En tu base de datos existe una reserva de la que ningún otro servicio sabrá nada.

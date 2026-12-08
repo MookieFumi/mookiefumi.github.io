@@ -1,7 +1,7 @@
 ---
 title: "Cómo hablar con un sistema ajeno sin adoptar su idioma"
 subtitle: El calendario de la empresa llama "3" a lo cancelado, y ese 3 ya está en media docena de ficheros tuyos
-description: "Qué es una capa anticorrupción en DDD y cómo implementarla en C#: un traductor en la frontera con un sistema externo, qué es un context map, un ejemplo de reservas de salas y cuándo basta un simple mapeo."
+description: "Qué es una capa anticorrupción en DDD y cómo implementarla en C#: un traductor entre tu modelo y un sistema externo, qué es un context map, un ejemplo de reservas de salas y cuándo basta un simple mapeo."
 date: 2026-12-08
 topic: desarrollo
 series: concepts
@@ -38,9 +38,9 @@ Evans lo resuelve con un patrón de su *Domain-Driven Design Reference*, la capa
 
 Dos ideas. La primera: es una capa propia, que habla con el otro sistema por su interfaz tal como es, sin pedirle cambios. La segunda: traduce a tu modelo, con tus palabras. Eso la distingue de copiar campos de un lado a otro. La guía de Azure resume su propósito en una frase: «The core purpose of an anti-corruption layer is to protect the domain model».
 
-## El traductor en la frontera
+## El traductor entre los dos sistemas
 
-En el ejemplo, el dominio define lo que necesita, en su idioma:
+La capa se coloca justo donde tu aplicación se conecta con el calendario: de un lado quedan sus códigos y del otro, tus palabras. En el ejemplo, el dominio define lo que necesita, en su idioma:
 
 ```csharp
 public interface IBookingSource
@@ -86,6 +86,6 @@ Y no es lo mismo que un AutoMapper: copiar campos no traduce significado. Lo que
 
 ## Cierre de la serie
 
-Con esta píldora acaba la serie de DDD. Empezamos con el [lenguaje ubicuo](/2026-11-26-lenguaje-ubicuo-codigo-negocio) y cerramos con la forma de protegerlo en la frontera. Entre medias: los límites del [bounded context](/2026-11-28-bounded-context-donde-acaba-tu-modelo), la pregunta de [identidad y valor](/2026-11-30-identidad-y-valor), los [agregados](/2026-12-02-agregados-trozo-de-modelo-consistente), los [eventos de dominio](/2026-12-04-eventos-de-dominio) y el [repositorio](/2026-12-06-repositorio-que-no-necesitas).
+Con esta píldora acaba la serie de DDD. Empezamos con el [lenguaje ubicuo](/2026-11-26-lenguaje-ubicuo-codigo-negocio) y cerramos con la forma de protegerlo cuando hablas con sistemas ajenos. Entre medias: los límites del [bounded context](/2026-11-28-bounded-context-donde-acaba-tu-modelo), la pregunta de [identidad y valor](/2026-11-30-identidad-y-valor), los [agregados](/2026-12-02-agregados-trozo-de-modelo-consistente), los [eventos de dominio](/2026-12-04-eventos-de-dominio) y el [repositorio](/2026-12-06-repositorio-que-no-necesitas).
 
 El código de las dos versiones, para ejecutar y comparar, está en la carpeta [`15-anti-corruption-layer`](https://github.com/MookieFumi/concept-pills/tree/main/15-anti-corruption-layer) de concept-pills.

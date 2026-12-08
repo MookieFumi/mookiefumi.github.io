@@ -1,7 +1,7 @@
 ---
 title: "Bounded context: dónde acaba tu modelo"
 subtitle: En entry-hub, «booking» significa una cosa para la API y otra para el servicio de recordatorios, y está bien que sea así
-description: "Qué es un bounded context en Domain-Driven Design con el ejemplo real de entry-hub: dos modelos de la misma reserva, la traducción en la frontera, la diferencia con un microservicio y cuándo no hacen falta fronteras."
+description: "Qué es un bounded context en Domain-Driven Design con el ejemplo real de entry-hub: dos modelos de la misma reserva, la traducción entre ambos, la diferencia con un microservicio y cuándo no hace falta separar contextos."
 date: 2026-11-28
 topic: desarrollo
 series: concepts
@@ -28,7 +28,7 @@ Y añade una frase que explica por qué existen: «Model expressions, like any o
 
 Martin Fowler, en su página sobre el patrón, lo ve en cualquier negocio: «Time and time again I see this confusion recur with polysemes like 'Customer' and 'Product'». Una misma palabra con significados distintos según quién la use. Fowler recuerda que el propio Evans ya lo advirtió: lo normal es tener varios modelos, porque «total unification of the domain model for a large system will not be feasible or cost-effective».
 
-## Qué pasa cuando no hay frontera
+## Qué pasa cuando un solo modelo sirve para todo
 
 Para ver el problema, imagina un único `Booking` con todos los campos, compartido por las dos partes:
 
@@ -57,7 +57,7 @@ Nadie escribiría eso a propósito. Pasa por accidente, cuando el compilador no 
 
 ## Dos modelos y una traducción
 
-La versión con fronteras separa los dos modelos y deja una sola pieza que conoce ambos:
+La versión con dos contextos separa los dos modelos y deja una sola pieza que conoce ambos:
 
 ```csharp
 // Reminders context
@@ -92,10 +92,10 @@ Es tentador pensar que cada contexto es un servicio. La guía de arquitectura de
 
 ## Lo que hace entry-hub hoy
 
-El servicio de recordatorios de entry-hub tiene su propio modelo (`DueReminder`) y su propio proyecto, pero lee directamente las tablas de la API. Su propio código lo dice en un comentario: la API es dueña del esquema, y el servicio solo lee `bookings` y `rooms` y escribe `ReminderSentAt`. Es un compromiso razonable para empezar. La frontera del modelo existe, la del esquema de datos es compartida. Si algún día los recordatorios necesitan evolucionar solos, esa es la parte que habría que separar.
+El servicio de recordatorios de entry-hub tiene su propio modelo (`DueReminder`) y su propio proyecto, pero lee directamente las tablas de la API. Su propio código lo dice en un comentario: la API es dueña del esquema, y el servicio solo lee `bookings` y `rooms` y escribe `ReminderSentAt`. Es un compromiso razonable para empezar. Los modelos están separados, pero el esquema de datos es compartido. Si algún día los recordatorios necesitan evolucionar solos, esa es la parte que habría que separar.
 
 ## Cuándo no hacen falta
 
-Un sistema pequeño con un solo equipo y una palabra con un solo significado no necesita fronteras. Dibujar contextos tiene un coste, que es la traducción en cada frontera, y solo compensa cuando las mismas palabras empiezan a significar cosas distintas o cuando un cambio en una parte rompe otra sin motivo.
+Un sistema pequeño con un solo equipo y una palabra con un solo significado no necesita varios contextos. Separarlos tiene un coste, porque hay que traducir cada vez que la información pasa de uno a otro, y solo compensa cuando las mismas palabras empiezan a significar cosas distintas o cuando un cambio en una parte rompe otra sin motivo.
 
 El código de las dos versiones, para ejecutar y comparar, está en la carpeta [`10-bounded-context`](https://github.com/MookieFumi/concept-pills/tree/main/10-bounded-context) de concept-pills.

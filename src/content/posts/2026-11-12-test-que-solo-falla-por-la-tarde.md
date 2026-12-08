@@ -101,7 +101,7 @@ La otra cara es la cohesión: cuánto tienen en común las cosas que hace una cl
 
 ## Cuándo no abstraer
 
-No hace falta una interfaz por cada clase. Una interfaz tiene un coste: otro fichero, otro nombre y una indirección más al leer el código. Compensa donde el código cruza una frontera que cambia o que no controlas: la base de datos, el correo, la red y el reloj. No compensa para una clase que calcula algo con sus argumentos y no toca nada fuera. Un `BookingPolicy` que recibe datos y devuelve un resultado se prueba tal cual.
+No hace falta una interfaz por cada clase. Una interfaz tiene un coste: otro fichero, otro nombre y una indirección más al leer el código. Compensa donde el código sale hacia algo que cambia o que no controlas: la base de datos, el correo, la red y el reloj. No compensa para una clase que calcula algo con sus argumentos y no toca nada fuera. Un `BookingPolicy` que recibe datos y devuelve un resultado se prueba tal cual.
 
 Como regla práctica, pregúntate qué necesitarías para probar esta clase en un test. Si la respuesta incluye algo que no controlas (una base de datos, un servidor, la hora), eso es lo que debe entrar por el constructor.
 

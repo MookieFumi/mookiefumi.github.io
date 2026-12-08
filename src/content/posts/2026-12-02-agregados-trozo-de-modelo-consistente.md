@@ -44,7 +44,7 @@ Evans lo define en su *Domain-Driven Design Reference* así:
 
 > Cluster the entities and value objects into aggregates and define boundaries around each. Choose one entity to be the root of each aggregate, and allow external objects to hold references to the root only... Define properties and invariants for the aggregate as a whole and give enforcement responsibility to the root.
 
-Un agregado es un grupo de objetos que se trata como una unidad, con una raíz que es la única puerta de entrada. Una invariante, según Vaughn Vernon en *Effective Aggregate Design*, es «a business rule that must always be consistent». Y de ahí sale su idea central: el agregado es «synonymous with transactional consistency boundary», la frontera dentro de la cual la regla se cumple siempre.
+Un agregado es un grupo de objetos que se trata como una unidad, con una raíz que es la única puerta de entrada. Una invariante, según Vaughn Vernon en *Effective Aggregate Design*, es «a business rule that must always be consistent». Y de ahí sale su idea central: el agregado es «synonymous with transactional consistency boundary», es decir, el conjunto de datos que se guarda en una misma transacción y dentro del cual la regla se cumple siempre.
 
 ## La sala como raíz
 
@@ -90,7 +90,7 @@ Vernon resume cómo acotar un agregado en cuatro reglas, con estos títulos:
 3. **Reference Other Aggregates By Identity.** Un agregado apunta a otro por su identificador y no por un objeto. Si una reserva necesitara saber quién la pide, guardaría un `Guid`, no un objeto `Attendee` entero.
 4. **Use Eventual Consistency Outside the Boundary.** Lo que pase entre agregados puede tardar un poco. Lo dice Evans (p. 128 del libro, citado por Vernon): una regla que cruza agregados «will not be expected to be up-to-date at all times».
 
-De ahí sale una pauta práctica: Vernon dice que un bounded context bien diseñado modifica una sola instancia de agregado por transacción. Si necesitas tocar varias a la vez, lo toma como indicio de que las fronteras están mal puestas. También dedica una sección a «Reasons To Break the Rules» y avisa de que solo se rompen «with good reason».
+De ahí sale una pauta práctica: Vernon dice que un bounded context bien diseñado modifica una sola instancia de agregado por transacción. Si necesitas tocar varias a la vez, lo toma como indicio de que los agregados están mal delimitados. También dedica una sección a «Reasons To Break the Rules» y avisa de que solo se rompen «with good reason».
 
 ## Dos personas, una franja
 

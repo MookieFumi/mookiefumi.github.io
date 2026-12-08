@@ -18,6 +18,7 @@ fuente: cv-maestro.md
 | Destacado | Aplicado: «Aspire sin humo». Testcontainers («Tus tests no deberían depender de quién los ejecuta»): LinkedIn no genera la vista previa del enlace, pendiente. RAG: se añade el 23/12, cuando el post sea público |
 | Proyecto Mookie Studio | Aplicado (en curso, con enlace a github.com/mookie-studio) |
 | Aptitudes | Aplicado: ASP.NET Core, Microsoft Azure, Azure DevOps, Minimal APIs, Entity Framework (EF) Core, Kubernetes, Arquitectura de software, Dirección técnica (LinkedIn no ofrece «Liderazgo técnico») y Testcontainers. LinkedIn las coloca arriba, delante de las antiguas; el orden no coincide con la propuesta |
+| Aptitudes (8/12, segunda tanda) | Añadidas: .NET Aspire, Docker, Especificación OpenAPI, GitHub Actions, SonarQube, Plataforma Veracode, MongoDB, Seguridad de API, Desarrollo guiado por especificaciones, IA generativa y Generación aumentada por recuperación (RAG). Eliminadas las obsoletas (Crystal Reports, Visual Basic .NET, Selenium, ASP.NET MVC 5.0, Prism) y las antiguas sin validaciones (TFS, TeamCity, Bitbucket, MVVM). Se conserva .NET Core. Asociadas a Prosegur (todas menos RAG, OpenAPI y Aspire) y a Mookie Studio (las del blog: RAG, IA generativa, Seguridad de API, GitHub Actions, OpenAPI, Docker, Aspire, Testcontainers, Kubernetes, EF Core, Minimal APIs y ASP.NET Core) |
 
 Notificaciones: en cada edición «Notificar a tu red» estaba desactivado. No se ha publicado nada en el feed.
 

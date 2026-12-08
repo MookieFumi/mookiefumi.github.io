@@ -23,8 +23,10 @@ Coordino técnicamente 4 equipos .NET (16 personas) y diseño arquitecturas clou
 
 Coordino técnicamente a 4 equipos .NET (16 personas) y diseño arquitecturas cloud en Azure.
 
+**Últimos logros más relevantes:**
+
 - Migré a SQL Server, con Minimal APIs de .NET, la ingesta de 450.000 registros diarios de la instancia de LATAM. Venía de MongoDB y no escalaba: la arquitectura previa hacía muy costosa la modificación de cualquier dato.
-- Defino el estándar de trabajo con .NET e IA y lo sostengo con pair programming, mentoría en .NET y revisiones de código.
+- Defino el estándar de trabajo con .NET e IA y lo sostengo con pair programming, mentoría en .NET, revisiones de código, harnesses de IA y un agente de gobernanza .NET en los repositorios internos.
 - Impulso el desarrollo guiado por especificaciones (SDD): más allá de OpenSpec o Spec Kit, capturo el contexto del sistema para que lo usen personas y agentes de IA. Se reducen los silos de conocimiento y los agentes generan código coherente con el sistema.
 - Automatizo todo el proceso, despliegue incluido, con análisis estático (SonarQube, Veracode) y CI/CD en Azure DevOps, GitHub Actions y Jenkins, para evitar fallos humanos.
 - Introduje los tests de integración con Testcontainers: los equipos refactorizan con seguridad, se prueba el sistema de arriba abajo y se evitan despliegues con infraestructura que aún no existe, como cambios en la base de datos.

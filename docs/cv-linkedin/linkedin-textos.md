@@ -9,8 +9,8 @@ fuente: cv-maestro.md
 |---|---|
 | Nombre | Aplicado: «Miguel Ángel Martín Hernández» |
 | Titular | Aplicado: «.NET Technical Lead & Cloud Solution Architect \| IA en equipos de desarrollo» (elegido por Mookie) |
-| Acerca de | Aplicado: versión larga con apertura A (elegida por Mookie) |
-| Prosegur (título y descripción) | Aplicado |
+| Acerca de | Aplicado: versión larga con apertura A, ampliada con harnesses, agente de gobernanza y software factory |
+| Prosegur (título y descripción) | Aplicado, con «Últimos logros más relevantes» y el agente de gobernanza |
 | Neoris (título, hasta sept. 2021, descripción en español) | Aplicado |
 | Cognizant (descripción en español) | Aplicado |
 | TAB 2013-2015 (título «Desarrollador .NET sénior», fin oct. 2015) | Aplicado |
@@ -29,13 +29,13 @@ Miguel Ángel Martín Hernández
 ## Acerca de
 Lo que me ocupa ahora es que las personas y los agentes de IA trabajen con el mismo contexto del sistema.
 
-Hoy coordino técnicamente 4 equipos .NET (16 personas) en Prosegur y diseño arquitecturas cloud en Azure. Marco el estándar de trabajo con .NET e IA y lo sostengo con pair programming, mentoría en .NET y revisiones de código.
+Hoy coordino técnicamente 4 equipos .NET (16 personas) en Prosegur y diseño arquitecturas cloud en Azure. Marco el estándar de trabajo con .NET e IA y lo sostengo con pair programming, mentoría en .NET, revisiones de código y herramientas de IA: harnesses para los agentes y un agente de gobernanza .NET que hace cumplir las normas en los repositorios internos, primer paso hacia la software factory.
 
 Algunas cosas de las que más me han enseñado:
 • Migrar de MongoDB a SQL Server, con Minimal APIs de .NET, la ingesta de 450.000 registros diarios que ya no escalaba.
 • Automatizar el proceso entero, despliegue incluido (SonarQube, Veracode, Azure DevOps, GitHub Actions y Jenkins), para evitar los fallos humanos.
 • Probar con Testcontainers contra una base de datos real: los equipos refactorizan con seguridad y no se despliega sin que la infraestructura esté lista.
-• Desarrollo guiado por especificaciones (SDD): más allá de OpenSpec o Spec Kit, capturar el contexto del sistema para que se reduzcan los silos de conocimiento y los agentes de IA generen código coherente con él.
+• Desarrollo guiado por especificaciones (SDD): más allá de OpenSpec o Spec Kit, capturar el contexto del sistema para que se reduzcan los silos de conocimiento y los agentes de IA generen código coherente con él. Es la siguiente fase de la software factory, después del agente de gobernanza.
 
 Fuera del trabajo escribo en mookiefumi.com (más de 80 posts y creciendo) sobre Minimal APIs, Aspire, EF Core, seguridad de APIs e IA aplicada a .NET. Y construyo en Mookie Studio, mi estudio propio: Entry Hub (API de reservas con Minimal APIs, EF Core, Aspire y Kubernetes), Just Looking (catálogo multi-tenant) y Flatly (pisos compartidos, MVP 1). También tengo en GitHub un asistente RAG que responde con citas a partir del propio blog.
 
@@ -44,8 +44,9 @@ Si trabajas con .NET e IA en equipos y quieres comparar ideas, escríbeme por aq
 ## Experiencia
 **Prosegur · .NET Technical Lead & Cloud Solution Architect · sept. 2021 – actualidad**
 Coordino técnicamente a 4 equipos .NET (16 personas) y diseño arquitecturas cloud en Azure.
+Últimos logros más relevantes:
 • Migré a SQL Server, con Minimal APIs de .NET, la ingesta de 450.000 registros diarios de LATAM. Venía de MongoDB y no escalaba.
-• Defino el estándar de trabajo con .NET e IA: pair programming, mentoría y revisiones de código.
+• Defino el estándar de trabajo con .NET e IA y lo sostengo con pair programming, mentoría, revisiones de código, harnesses de IA y un agente de gobernanza .NET en los repositorios internos.
 • Impulso el desarrollo guiado por especificaciones (SDD) para capturar el contexto del sistema: menos silos de conocimiento y agentes de IA que generan código coherente.
 • Automatizo el proceso entero, despliegue incluido, con SonarQube, Veracode, Azure DevOps, GitHub Actions y Jenkins.
 • Introduje los tests de integración con Testcontainers: refactorizar con seguridad y evitar despliegues con infraestructura aún no disponible.

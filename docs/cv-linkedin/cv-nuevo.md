@@ -1,6 +1,6 @@
 ---
 titulo: CV nuevo de Miguel Ángel Martín Hernández (borrador 1)
-privacidad: el teléfono y la foto solo van en el PDF; no se incluyen en este repositorio público.
+privacidad: el teléfono y la foto van en el PDF; este texto no los incluye.
 fuente: cv-maestro.md
 ---
 

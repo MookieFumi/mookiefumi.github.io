@@ -16,7 +16,8 @@ fuente: cv-maestro.md
 | TAB 2013-2015 (título «Desarrollador .NET sénior», fin oct. 2015) | Aplicado |
 | Analyticalways (2 puestos) | Sin cambios: títulos y fechas ya coinciden con el maestro |
 | Destacado | Aplicado: «Aspire sin humo». Testcontainers («Tus tests no deberían depender de quién los ejecuta»): LinkedIn no genera la vista previa del enlace, pendiente. RAG: se añade el 23/12, cuando el post sea público |
-| Proyecto Mookie Studio y aptitudes | Pendiente |
+| Proyecto Mookie Studio | Aplicado (en curso, con enlace a github.com/mookie-studio) |
+| Aptitudes | Aplicado: ASP.NET Core, Microsoft Azure, Azure DevOps, Minimal APIs, Entity Framework (EF) Core, Kubernetes, Arquitectura de software, Dirección técnica (LinkedIn no ofrece «Liderazgo técnico») y Testcontainers. LinkedIn las coloca arriba, delante de las antiguas; el orden no coincide con la propuesta |
 
 Notificaciones: en cada edición «Notificar a tu red» estaba desactivado. No se ha publicado nada en el feed.
 

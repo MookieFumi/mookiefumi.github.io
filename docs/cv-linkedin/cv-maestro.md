@@ -1,7 +1,7 @@
 ---
 titulo: CV maestro (fuente de verdad de CV y LinkedIn)
 estado: borrador 1, 2026-12-08
-privacidad: Documento de trabajo, no publicado en la web. El teléfono no se incluye aquí.
+privacidad: Documento de trabajo, no publicado en la web. El teléfono no se incluye en este texto (sí figura en el PDF anterior de referencia, por decisión de Mookie).
 ---
 
 # CV maestro de Miguel Ángel Martín Hernández
@@ -128,7 +128,7 @@ Enlace al blog, a Entry Hub y a 2 o 3 posts.
 - Mismos nombres de tecnologías y mayúsculas: ASP.NET Core, Entity Framework Core, Azure DevOps, MVVM, SonarQube.
 - Verbos en presente para el puesto actual y en pasado para los anteriores.
 - Los textos finales pasan unslop.
-- Este documento vive en docs/cv-linkedin/ del repo del blog; no incluye teléfono ni foto.
+- Este documento vive en docs/cv-linkedin/ del repo del blog; no incluye teléfono ni foto. El PDF del CV anterior (cv-anterior-2026-12.pdf) está en la misma carpeta como referencia y sí los incluye.
 
 ## 9. Cambios pendientes en LinkedIn y en el CV
 

@@ -196,7 +196,7 @@ Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que 
 - **Para qué:** pasar un borrador por los criterios de `docs/estrategia-editorial.md` y del README antes de publicarlo: título con intención de búsqueda, `description` a mano, tamaño de píldora, enlaces dentro de la serie, fuentes de las cifras, reglas del repo (sin `# Título`, lenguaje en los bloques de código, `alt` de los diagramas), precisión técnica y texto con aire de IA.
 - **Cómo:** «revisa el borrador de broken authentication con editorial-reviewer», o sin decir el post: toma el borrador más reciente.
 - **Solo lectura** (`Read`, `Glob`, `Grep`): devuelve un veredicto, los bloqueantes, las mejoras con la cita exacta y una propuesta, una tabla de frases con aire de IA y los cambios de SEO. Los cambios los aplicas tú o se los pides a Claude después.
-- **Complementos:** para una pasada más a fondo sobre el estilo, combínalo con la skill `humanizer` (plugin instalado a nivel de usuario, no en el repo).
+- **Complementos:** para una pasada más a fondo sobre el estilo, combínalo con la skill `unslop` (plugin instalado a nivel de usuario, no en el repo).
 
 ### `fact-checker`
 

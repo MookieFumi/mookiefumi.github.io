@@ -5,7 +5,7 @@ description: "Cómo montar con .NET 10 un asistente de IA que responde solo con 
 date: 2026-12-23
 topic: ia
 series: ia-dotnet
-published: true
+published: false
 ---
 
 Este blog, a la hora de escribir este artículo, tiene aproximadamente 99 ficheros en `src/content/posts/`. Solo 60 están publicados y se pueden leer. Si me preguntas cómo se usa `Directory.Packages.props`, sé en qué post está. Si le haces esa pregunta a un buscador del sitio, te devuelve una lista de enlaces y te toca abrirlos.

@@ -5,7 +5,7 @@ description: "Qué es una saga y cómo implementar una orquestada en C#: transac
 date: 2026-12-22
 topic: desarrollo
 series: concepts
-published: true
+published: false
 ---
 
 Reservar una sala con catering son dos pasos en dos servicios: bloquear la sala y encargar la comida. Si el segundo falla, el primero ya ocurrió. No hay un `ROLLBACK` que cruce las dos bases de datos, y la sala se queda bloqueada para una reserva que no llegó a existir.

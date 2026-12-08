@@ -15,7 +15,8 @@ fuente: cv-maestro.md
 | Cognizant (descripción en español) | Aplicado |
 | TAB 2013-2015 (título «Desarrollador .NET sénior», fin oct. 2015) | Aplicado |
 | Analyticalways (2 puestos) | Sin cambios: títulos y fechas ya coinciden con el maestro |
-| Proyectos (Mookie Studio), aptitudes, Destacado | Pendiente |
+| Destacado | Aplicado: «Aspire sin humo». Testcontainers («Tus tests no deberían depender de quién los ejecuta»): LinkedIn no genera la vista previa del enlace, pendiente. RAG: se añade el 23/12, cuando el post sea público |
+| Proyecto Mookie Studio y aptitudes | Pendiente |
 
 Notificaciones: en cada edición «Notificar a tu red» estaba desactivado. No se ha publicado nada en el feed.
 

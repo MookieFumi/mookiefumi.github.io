@@ -102,7 +102,7 @@ Cuando algo te parezca raro en un método de validación, una pregunta ayuda a o
 
 Con esta se cierra la serie de diseño del código, con el mismo ejemplo de reservas de salas en todas:
 
-1. [Herencia o composición sin dogmas: cuándo cada una](/2026-11-10-herencia-o-composicion-sin-dogmas)
+1. [Herencia o composición: ser o tener](/2026-11-10-herencia-o-composicion-sin-dogmas)
 2. [El test que solo falla por la tarde](/2026-11-12-test-que-solo-falla-por-la-tarde)
 3. [Pregunta menos, ordena más: quién debe saber si algo encaja](/2026-11-14-pregunta-menos-ordena-mas)
 4. [Primitive obsession: dale nombre a tus datos con value objects, sin ceremonia](/2026-11-16-value-objects-sin-ceremonia)

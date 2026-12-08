@@ -30,7 +30,7 @@ Blog técnico de Mookie en español (Astro 7, pnpm, GitHub Pages detrás de Clou
 
 - Los posts viven en `src/content/posts/` (Astro + MDX). Antes de empezar, define el tono, la audiencia y la longitud, y respétalos.
 - Usa ejemplos reales o casos de consulta, y quita el relleno.
-- El último paso de todo post, `.md` o `.mdx`, es pasar la skill `humanizer`.
+- El último paso de todo post, `.md` o `.mdx`, es revisarlo con la skill `unslop` (`/unslop`).
 - Fechas de los posts pendientes: al menos 2 días entre una y otra, sin solapes y siempre después de las ya existentes. No cambies nunca la fecha de un post publicado.
 - Infografías propias: SVG claro y oscuro generado con un script en `diagrams/infographics/`. No copies infografías de terceros ni añadas pies de texto que no aporten.
 - Al hablar de instancias de `DbContext`, di «instancia», no «contexto».

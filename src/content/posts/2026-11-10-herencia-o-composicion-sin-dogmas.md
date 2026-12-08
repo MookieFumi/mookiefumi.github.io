@@ -10,7 +10,7 @@ published: true
 
 Con la herencia, una clase *es* un tipo de otra y recibe lo que esa otra sabe hacer. Con la composición, una clase *tiene* otros objetos y les encarga el trabajo.
 
-Las dos sirven para reutilizar código. La diferencia se nota cuando algo necesita combinar dos comportamientos.
+Las dos sirven para reutilizar código. El problema llega cuando algo necesita las dos cosas a la vez.
 
 ## La sala que necesita ser dos cosas
 
@@ -64,7 +64,7 @@ foreach (var room in rooms)
 }
 ```
 
-Si además llega una pantalla interactiva, hay hasta ocho combinaciones posibles, y cada una que exista es otra clase y otro `case`.
+Si además llega una pantalla interactiva, ya son hasta ocho combinaciones. Cada una que uses pide su clase y su `case`.
 
 ## La sala tiene equipamiento
 

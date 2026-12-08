@@ -62,9 +62,9 @@ Pendiente de decidir:
 Resumen del puesto (una línea, bajo el título):
 Coordino técnicamente a 4 equipos .NET (16 personas) y diseño arquitecturas cloud en Azure.
 
-Logros (en LinkedIn y CV van los mismos, en este orden):
+Logros (en LinkedIn y CV van los mismos, en este orden, bajo el encabezado «Últimos logros más relevantes»):
 - Migré a SQL Server, con Minimal APIs de .NET, la ingesta de 450.000 registros diarios de la instancia de LATAM. Venía de MongoDB y no escalaba: la arquitectura previa hacía muy costosa la modificación de cualquier dato.
-- Coordino técnicamente a 4 equipos .NET con 16 personas. Defino el estándar de trabajo con .NET e IA, y lo sostengo con sesiones de pair programming, mentoría en .NET y revisiones de código.
+- Coordino técnicamente a 4 equipos .NET con 16 personas. Defino el estándar de trabajo con .NET e IA y lo sostengo con pair programming, mentoría en .NET, revisiones de código, harnesses de IA y un agente de gobernanza .NET que forma parte de los repositorios internos .NET (primer paso de la software factory, previo a aplicar SDD en todos ellos).
 - Impulso el desarrollo guiado por especificaciones (SDD). Más allá de OpenSpec o Spec Kit, capturo el contexto del sistema para que lo usen personas y agentes de IA. Resultado: se reducen en gran medida los silos de conocimiento y los agentes de IA generan código coherente con el sistema.
 - Automatizo todo el proceso, despliegue incluido, con análisis estático (SonarQube, Veracode) y CI/CD en Azure DevOps, GitHub Actions y Jenkins, para evitar fallos humanos.
 - Introduje los tests de integración con Testcontainers. Los equipos refactorizan con seguridad y comprueban que el sistema funciona de arriba abajo como se espera. Además, se evitan despliegues con infraestructura que aún no está disponible, como cambios en la base de datos.

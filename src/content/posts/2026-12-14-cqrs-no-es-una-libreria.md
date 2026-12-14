@@ -5,7 +5,7 @@ description: "Qué es CQRS de verdad y cómo aplicarlo en C# con EF Core sin Med
 date: 2026-12-14
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 La pantalla de salas muestra una fila por sala: nombre, número de reservas y cuándo termina la última. Para pintarla cargas cada `Room` con todas sus reservas, las cuentas en memoria y descartas el resto. Son tres filas, y lees quince objetos.

@@ -5,7 +5,7 @@ description: "Qué es un monolito modular en .NET y cómo separar sus módulos c
 date: 2026-12-12
 topic: desarrollo
 series: concepts
-published: false
+published: true
 ---
 
 Un monolito modular es una aplicación que se despliega como una sola pieza, pero que por dentro está dividida en módulos según lo que hace el negocio: reservas, catering, facturación. Cada módulo es dueño de su código y de sus datos, y los demás solo pueden pedirle cosas a través de lo que él decide publicar.

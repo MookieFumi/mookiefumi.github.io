@@ -12,6 +12,8 @@ import { join, relative, resolve } from 'node:path';
 // Lo que puede romper `astro check`: código, contenido, datos y configuración.
 const WATCHED = [/^src\//, /^astro\.config\.mjs$/, /^tsconfig\.json$/];
 const MAX_OUTPUT_LINES = 40;
+// Stderr is invisible on exit 0; systemMessage reaches the user.
+const warn = (systemMessage) => console.log(JSON.stringify({ systemMessage }));
 
 const mode = process.argv[2];
 let input = '';
@@ -46,7 +48,7 @@ if (mode === 'stop') {
   // Se llama a Astro directamente: es lo que hace `pnpm check` y no depende de que pnpm esté en el PATH.
   const astro = join(root, 'node_modules', '.bin', 'astro');
   if (!existsSync(astro)) {
-    console.error('astro-check: falta node_modules/.bin/astro (¿`pnpm install`?). No se ha validado.');
+    warn('astro-check: falta node_modules/.bin/astro (¿`pnpm install`?). No se ha validado.');
     process.exit(0);
   }
 
@@ -54,7 +56,10 @@ if (mode === 'stop') {
   const problems = [];
   if (result.status !== 0) {
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim().split('\n');
-    problems.push(output.slice(-MAX_OUTPUT_LINES).join('\n'));
+    const omitted = output.length - MAX_OUTPUT_LINES;
+    if (omitted > 0) output.splice(0, omitted, `(${omitted} líneas anteriores omitidas)`);
+    if (result.error?.code === 'ETIMEDOUT') output.unshift('astro check no terminó en 170 s: validación incompleta.');
+    problems.push(output.join('\n'));
   }
   // `astro check` y `astro build` solo registran como [ERROR] las referencias rotas (un `topic` o una
   // `series` que no existe) y terminan con código 0. Es el mismo script que ejecutan `pnpm check` y el CI.
@@ -66,7 +71,7 @@ if (mode === 'stop') {
 
   // Si este Stop ya viene de un bloqueo anterior, no vuelvas a bloquear: evita bucles infinitos.
   if (data.stop_hook_active) {
-    console.error(`astro check sigue fallando; revísalo a mano con \`pnpm check\`.\n${tail}`);
+    warn(`astro check sigue fallando; revísalo a mano con \`pnpm check\`.\n${tail}`);
     process.exit(0);
   }
 

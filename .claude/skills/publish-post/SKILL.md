@@ -1,6 +1,6 @@
 ---
 name: publish-post
-description: Publica un borrador del blog: pasa los revisores (editorial, datos y código), pide confirmación a Mookie, cambia a published true, valida el sitio, hace el commit y deja el borrador de LinkedIn en Typefully sin programar. Solo cuando Mookie lo pida.
+description: Publica un borrador del blog: pasa los revisores (editorial, datos y código), pide confirmación a Mookie, cambia a published true, valida el sitio, hace el commit y deja escrito el texto de LinkedIn. Solo cuando Mookie lo pida.
 argument-hint: "<slug o parte del título del post>"
 disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Edit, Agent, Bash(git status:*), Bash(git branch:*), Bash(git add:*), Bash(git commit:*), Bash(pnpm check), Bash(pnpm build), Bash(npx -y pnpm@10.28.0 check), Bash(npx -y pnpm@10.28.0 build), Bash(node scripts/check-links.mjs), Bash(date:*)
@@ -65,19 +65,15 @@ Después, **pide confirmación explícita para publicar.** No sigas sin un «sí
 
    No añadas líneas de coautoría ni referencias a Claude. **No hagas push ni abras ni fusiones PRs** salvo que Mookie lo pida: el post sale cuando el PR está en `main` y ha llegado su `date`.
 
-## 5. Borrador de LinkedIn en Typefully
+## 5. Texto de LinkedIn
 
-Con el MCP de Typefully:
+Escribe en la respuesta el texto para LinkedIn, listo para copiar. No lo publiques ni lo programes. El texto:
 
-1. Lista los social sets (`list_social_sets`) y usa el de Mookie con LinkedIn. Si hay más de uno, pregunta.
-2. Crea un borrador (`create_draft`) **sin fecha ni programación**. El texto:
-   - abre con el caso o el problema del post, no con «Nuevo post:»;
-   - en 3 a 5 líneas, cuenta qué aprende quien lo lea;
-   - lleva el enlace `https://mookiefumi.com/<slug>`;
-   - va en español, con el mismo tono que el post y sin hashtags de relleno (dos como mucho).
-3. Consulta `get_social_set_details`: si `publishing_quota.remaining` es 0, el borrador se crea igual, pero avisa de que no se podrá publicar hasta `resets_at`.
-4. Si el MCP de Typefully no está disponible, deja el texto en la respuesta para copiarlo a mano.
+- abre con el caso o el problema del post, no con «Nuevo post:»;
+- en 3 a 5 líneas, cuenta qué aprende quien lo lea;
+- lleva el enlace `https://mookiefumi.com/<slug>`;
+- va en español, con el mismo tono que el post y sin hashtags de relleno (dos como mucho).
 
 ## 6. Informa
 
-Termina con: el commit creado, la URL que tendrá el post, el día en que saldrá, el enlace al borrador de Typefully y lo que falta para que salga (push, PR y merge con squash).
+Termina con: el commit creado, la URL que tendrá el post, el día en que saldrá, el texto de LinkedIn y lo que falta para que salga (push, PR y merge con squash).

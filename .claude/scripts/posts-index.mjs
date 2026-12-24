@@ -2,7 +2,7 @@
 // Compact index of the blog posts for the seo-linker and series-continuity subagents.
 //
 // Usage: node .claude/scripts/posts-index.mjs [--series <id>] [--topic <id>] [--json]
-// For each post: id, date, published, lang, topic, series, title, subtitle/description,
+// For each post: id, date, published, visible, lang, topic, series, title, subtitle/description,
 // headings (##), outbound internal links and inbound count. Default output is one
 // tab-separated line per post; --json prints the full objects.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -42,6 +42,10 @@ const posts = readdirSync(postsDir)
     };
   });
 
+// Visible means on the site today (same rule as src/lib/posts.ts).
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+for (const post of posts) post.visible = post.published && post.date <= today;
+
 const inbound = new Map();
 for (const post of posts) for (const target of post.outbound) inbound.set(target, (inbound.get(target) ?? 0) + 1);
 for (const post of posts) post.inbound = inbound.get(post.id) ?? 0;
@@ -53,10 +57,10 @@ if (flag('--topic')) selected = selected.filter((p) => p.topic === flag('--topic
 if (args.includes('--json')) {
   console.log(JSON.stringify(selected, null, 2));
 } else {
-  console.log(['id', 'pub', 'lang', 'topic', 'series', 'in', 'out', 'words', 'title', 'summary'].join('\t'));
+  console.log(['id', 'pub', 'vis', 'lang', 'topic', 'series', 'in', 'out', 'words', 'title', 'summary'].join('\t'));
   for (const p of selected) {
     console.log(
-      [p.id, p.published ? 'y' : 'n', p.lang, p.topic, p.series || '-', p.inbound, p.outbound.length, p.words, p.title, p.summary]
+      [p.id, p.published ? 'y' : 'n', p.visible ? 'y' : 'n', p.lang, p.topic, p.series || '-', p.inbound, p.outbound.length, p.words, p.title, p.summary]
         .join('\t')
         .replace(/\n/g, ' '),
     );

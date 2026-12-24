@@ -16,7 +16,7 @@ Propones enlaces internos para el blog de Mookie (mookiefumi.com). Un buen enlac
    node .claude/scripts/posts-index.mjs --json --series <id>   # detalle de una serie
    ```
 
-   Las columnas son: `id`, si está publicado (`pub`), idioma, tema, serie, enlaces recibidos (`in`), enlaces que salen (`out`), palabras, título y resumen. Con `--json` tienes además los encabezados `##` y la lista de enlaces que salen.
+   Las columnas son: `id`, si está publicado (`pub`), si ya se ve en el sitio (`vis`), idioma, tema, serie, enlaces recibidos (`in`), enlaces que salen (`out`), palabras, título y resumen. Con `--json` tienes además los encabezados `##` y la lista de enlaces que salen.
 2. Ten en cuenta lo que el layout ya pone solo (`src/layouts/Post.astro`): la caja de la serie con todos sus posts y la navegación anterior/siguiente, o, si el post no tiene serie, hasta 3 posts del mismo tema. **No propongas enlaces que solo repitan eso**: aquí se trata de enlaces dentro del texto, donde aportan contexto.
 
 ## 1. Modos
@@ -28,7 +28,7 @@ Propones enlaces internos para el blog de Mookie (mookiefumi.com). Un buen enlac
 
 ## 2. Reglas para proponer un enlace
 
-- **Destino:** solo posts ya visibles (`pub = y` y `date` de hoy o anterior; el índice no mira la fecha, así que compárala con `date +%F` usando `--json`) y del mismo idioma. Excepciones: en una serie se puede enlazar al siguiente post aunque aún sea borrador, si se publica antes o a la vez, y entonces avísalo. Nunca propongas como destino un post con `canonicalPost` (es una traducción).
+- **Destino:** solo posts ya visibles (`vis = y` en el índice) y del mismo idioma. Excepciones: en una serie se puede enlazar al siguiente post aunque aún sea borrador, si se publica antes o a la vez, y entonces avísalo. Nunca propongas como destino un post con `canonicalPost` (es una traducción).
 - **Relevancia real:** el destino amplía o explica justo lo que dice la frase. Que coincida el tema no basta. Lee el post de destino (al menos su introducción y sus `##`) antes de proponerlo.
 - **Dónde:** en la primera mención natural del concepto, dentro de un párrafo. Nunca en un encabezado ni dentro de un bloque de código, y como mucho un enlace por destino en cada post.
 - **Texto del enlace:** describe el destino con palabras que alguien buscaría («la validación de audiencia y emisor del token»). Nada de «aquí», «este post» ni URLs desnudas.

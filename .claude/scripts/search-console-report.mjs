@@ -88,10 +88,13 @@ if (!tables.pages) {
 const postsDir = join('src', 'content', 'posts');
 const front = (text, key) => text.match(new RegExp(`^${key}:\\s*["']?([^"'\\n]+?)["']?\\s*$`, 'm'))?.[1];
 const posts = new Map();
+// Same rule as src/lib/posts.ts: a future-dated post is not on the site yet.
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
 for (const file of readdirSync(postsDir).filter((f) => /\.mdx?$/.test(f))) {
   const text = readFileSync(join(postsDir, file), 'utf8');
   const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
   if (front(fm, 'published') === 'false') continue;
+  if ((front(fm, 'date') ?? '') > today) continue;
   const id = file.replace(/\.mdx?$/, '');
   posts.set(id, {
     id,

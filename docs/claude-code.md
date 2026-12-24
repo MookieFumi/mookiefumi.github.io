@@ -123,6 +123,7 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
 - **`search-console-report.mjs`:**
   - lee las exportaciones en inglés o en español (separadores de miles y decimales de las dos configuraciones, CTR con `%`, BOM, comillas);
   - normaliza las URLs (`.html`, barra final, consulta) y las cruza con los posts publicados y sus series;
+  - deja fuera los posts programados (con fecha futura), que aún no se ven en el sitio;
   - excluye de los indexables los posts con `noindex` o `canonicalPost`;
   - con `--previous`, calcula las variaciones y arrastra el contador de **meses sin clics** de cada serie;
   - saca las oportunidades: consultas con 20 impresiones o más, en posiciones 4 a 20 y con un CTR por debajo del 3 %.
@@ -183,7 +184,7 @@ echo '{"tool_input":{"file_path":"pnpm-lock.yaml"}}' | CLAUDE_PROJECT_DIR=$PWD n
   - `astro check` (lo mismo que `pnpm check`): tipos y esquema del front matter. Llama directamente a `node_modules/.bin/astro`, así que no hace falta que `pnpm` esté en el `PATH`.
   - **Referencias de `topic`, `series` y `canonicalPost`:** ejecuta `scripts/check-content-refs.mjs`, el mismo script que forma parte de `pnpm check` y, por tanto, del CI. Existe porque `astro check` **y también `astro build`** solo registran un `[ERROR] Invalid content reference` y terminan con código 0 (comprobado el 2026-11-29 con Astro 7).
 - **Coste:** unos 7 segundos, y solo en los turnos que tocaron `src/` o la configuración. Los turnos de solo lectura no pagan nada.
-- **Sin bucles:** si el `Stop` ya viene de un bloqueo anterior (`stop_hook_active`), informa pero no vuelve a bloquear. Claude tiene un intento para corregir; si sigue fallando, te toca revisarlo con `pnpm check`.
+- **Sin bucles:** si el `Stop` ya viene de un bloqueo anterior (`stop_hook_active`), informa pero no vuelve a bloquear. Claude tiene un intento para corregir; si sigue fallando, te avisa en pantalla (`systemMessage`) y te toca revisarlo con `pnpm check`.
 - **Límites:** las ediciones hechas con comandos de shell (`sed -i`, scripts) no dejan marca. Si falta `node_modules`, avisa y no valida.
 - **Probado con:** el repo limpio (0), un `topic` inexistente (2, con el mensaje del script), una fecha inválida (2, `InvalidContentEntryDataError`), el mismo error con `stop_hook_active` (0) y una edición de `README.md`, que no deja marca.
 
@@ -224,7 +225,7 @@ Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que 
 - **Cómo:**
   - **Modo post:** «propón enlaces para el borrador de broken authentication con seo-linker». Devuelve enlaces de salida hacia posts publicados y de entrada desde posts publicados.
   - **Modo auditoría:** «audita la serie ef-core con seo-linker». Revisa los posts sin enlaces de entrada o de salida.
-- **`.claude/scripts/posts-index.mjs`:** un índice de todos los posts (id, estado, idioma, tema, serie, enlaces recibidos y enlaces que salen, palabras, título y resumen; con `--json`, también los encabezados). Admite `--series <id>` y `--topic <id>`, y también lo usa `series-continuity`. Se puede usar a mano.
+- **`.claude/scripts/posts-index.mjs`:** un índice de todos los posts (id, estado, si ya se ve en el sitio, idioma, tema, serie, enlaces recibidos y enlaces que salen, palabras, título y resumen; con `--json`, también los encabezados). Admite `--series <id>` y `--topic <id>`, y también lo usa `series-continuity`. Se puede usar a mano.
 - **Resultado:** tablas con la **frase literal actual** y la misma frase con el enlace, listas para buscar y sustituir, el destino y el porqué, más los candidatos descartados con su motivo.
 - **Reglas que aplica:** solo destinos ya visibles (publicados y con fecha de hoy o anterior) y del mismo idioma, un enlace por destino, en la primera mención natural, con un texto descriptivo, rutas `/slug` sin barra final, anclas comprobadas en `dist/` y los enlaces de entrada hacia un borrador o un post programado marcados para aplicar el día que salga.
 - **Solo lectura**, salvo que ejecuta el script del índice y `grep`.

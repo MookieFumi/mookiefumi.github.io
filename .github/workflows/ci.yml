@@ -35,6 +35,8 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Check published images for embedded metadata
+        run: node scripts/check-image-metadata.mjs
       - name: Type, schema and content reference check
         run: pnpm check
       - name: Build

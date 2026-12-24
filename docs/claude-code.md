@@ -49,7 +49,7 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
 - **Para qué:** crear el borrador de un post con las reglas del repo ya aplicadas. Son las que más fallan a mano: el nombre `aaaa-mm-dd-slug` (que será la URL para siempre), un `topic` y una `series` que existan en `src/data/`, la `description` escrita para SEO, nada de `# Título` en el cuerpo y `published: false`.
 - **Cómo:** `/new-post HybridCache en .NET 10 --serie ef-core`, o con fecha: `/new-post Vertical slice --fecha 2027-01-12`. Deja un esqueleto con comentarios por sección, ejecuta `pnpm check` y dice qué falta.
 - **Solo la invocas tú** (`disable-model-invocation: true`): crear un post es una decisión editorial.
-- **Fuentes:** remite a `README.md` («Escribir un post») y a `docs/estrategia-editorial.md`. Si cambian esas reglas, actualiza también la skill.
+- **Fuentes:** remite a `README.md` («Escribir un post»). Si cambian esas reglas, actualiza también la skill.
 
 ### `/diagram`
 
@@ -61,24 +61,24 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
 
 - **Para qué:** convertir la publicación en un solo paso que no se salte nada: revisores, confirmación, `published: true`, validación, commit y borrador de LinkedIn.
 - **Cómo:** `/publish-post broken authentication`. Los pasos:
-  1. Comprueba que el post es un borrador y que la rama no es `main`. Revisa también la fecha: el sitio publica en cuanto `published` es `true`, sin mirar `date` (`src/lib/posts.ts`), así que una fecha futura o atrasada se propone cambiar a la de hoy.
+  1. Comprueba que el post es un borrador y que la rama no es `main`. Revisa también la fecha: el sitio publica un post con `published: true` el día de su `date` (`src/lib/posts.ts`), así que una fecha futura se respeta (queda programado) y una atrasada se propone cambiar a la de hoy.
   2. Lanza en paralelo `editorial-reviewer`, `fact-checker` y, si hay C#, `code-sample-verifier`, y junta sus resultados. **Si hay bloqueantes, para.**
-  3. Muestra la URL, la fecha y la serie, y **pide confirmación explícita**.
+  3. Comprueba que el post ha pasado por `/unslop`, muestra la URL, la fecha y la serie, y **pide confirmación explícita**.
   4. Cambia a `published: true`, ejecuta check, build y links, y hace el commit `feat(posts): publish <slug>` en la rama actual. **No hace push ni abre PRs.**
   5. Crea el borrador de LinkedIn en Typefully **sin programar**, y avisa si la cuota de publicación está agotada.
-- **Enlaces pendientes:** al publicar, aplica las filas de [`enlaces-pendientes.md`](enlaces-pendientes.md) cuyo destino es el post. Son enlaces hacia él desde posts publicados que no se podían poner mientras era borrador. Después las borra de ese fichero, todo en el mismo commit.
+- **Enlaces pendientes:** al publicar, aplica las filas de [`enlaces-pendientes.md`](enlaces-pendientes.md) cuyo destino es el post. Son enlaces hacia él desde posts publicados que no se podían poner mientras era borrador. Después las borra de ese fichero, todo en el mismo commit. Si el post queda programado, no las aplica todavía: hay que hacerlo el día que salga.
 - **Solo la invocas tú** (`disable-model-invocation: true`).
-- **Probado:** no de punta a punta, porque eso exige publicar un post real. Sí se ha comprobado que existen los tres subagentes y los ficheros que cita, que `src/lib/posts.ts` filtra solo por `published` y que el MCP de Typefully tiene un social set con LinkedIn conectado. Ese día (2026-11-29) la cuota de publicación estaba en 0 hasta el 1 de diciembre, y de ahí salió el aviso del paso 5. **La primera publicación real con esta skill sirve como prueba:** revisa cada paso.
+- **Probado:** no de punta a punta, porque eso exige publicar un post real. Sí se ha comprobado que existen los tres subagentes y los ficheros que cita, cómo filtra `src/lib/posts.ts` y que el MCP de Typefully tiene un social set con LinkedIn conectado. Ese día (2026-11-29) la cuota de publicación estaba en 0 hasta el 1 de diciembre, y de ahí salió el aviso del paso 5. **La primera publicación real con esta skill sirve como prueba:** revisa cada paso.
 
 ### `/series-new`
 
-- **Para qué:** crear una serie como pide la estrategia: comprobar antes que no se solapa con otra, dar un `id`, un nombre y una descripción pensados para búsqueda, y proponer un plan de posts con fechas.
+- **Para qué:** crear una serie: comprobar antes que no se solapa con otra, dar un `id`, un nombre y una descripción pensados para búsqueda, y proponer un plan de posts con fechas.
 - **Cómo:** `/series-new Plataforma .NET: HybridCache, Native AOT --posts 4`.
-  1. Lee la estrategia, `series.yml` y el índice de posts.
+  1. Lee `series.yml` y el índice de posts.
   2. Si el tema se solapa con una serie existente, propone **ampliarla**, con su plan, y para.
   3. Si no, propone la serie y el plan de posts y **para a pedir confirmación**.
   4. Con el sí, añade la entrada a `series.yml` y, si se le pide, crea los borradores con las reglas de `/new-post`.
-- **Ritmo:** no impone ninguno. Mide el del calendario real y, si no coincide con «Orden y ritmo» de la estrategia, muestra los dos y pregunta. Detecta también las series en curso (con borradores, con fechas futuras o con una descripción que promete más posts) y pregunta si intercalar.
+- **Fechas:** separa los posts al menos 2 días, como pide `CLAUDE.md`. Detecta también las series en curso (con borradores, con fechas futuras o con una descripción que promete más posts) y pregunta si intercalar.
 - **Seguro de añadir antes de tiempo:** `/series/<id>` no se genera hasta que la serie tiene un post publicado.
 - **Solo la invocas tú.**
 - **Probado en seco** (pasos 1 a 3, sin escribir nada) con dos casos:
@@ -114,7 +114,7 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
 
 ### `/search-console-review`
 
-- **Para qué:** el informe mensual de la sección «Qué se mide» de la estrategia: indexados frente a publicados, consultas con impresiones y qué serie tiene más clics. Aplica también su regla: **una serie que no mueve nada en tres meses se revisa antes de escribir más posts de ella.**
+- **Para qué:** el informe mensual de Search Console: indexados frente a publicados, consultas con impresiones y qué serie tiene más clics. Aplica también su regla: **una serie que no mueve nada en tres meses se revisa antes de escribir más posts de ella.**
 - **Cómo:** `/search-console-review 2026-12`.
   1. Busca las exportaciones CSV de Search Console en `.search-console/<aaaa-mm>/` (no se versionan). Si no están, explica qué descargar y para.
   2. Ejecuta `.claude/scripts/search-console-report.mjs`, que genera las tablas en `docs/seo/<aaaa-mm>.md` y un resumen en `docs/seo/<aaaa-mm>.json`.
@@ -193,7 +193,7 @@ Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que 
 
 ### `editorial-reviewer`
 
-- **Para qué:** pasar un borrador por los criterios de `docs/estrategia-editorial.md` y del README antes de publicarlo: título con intención de búsqueda, `description` a mano, tamaño de píldora, enlaces dentro de la serie, fuentes de las cifras, reglas del repo (sin `# Título`, lenguaje en los bloques de código, `alt` de los diagramas), precisión técnica y texto con aire de IA.
+- **Para qué:** pasar un borrador por los criterios del README antes de publicarlo: título con intención de búsqueda, `description` a mano, tamaño de píldora, enlaces dentro de la serie, fuentes de las cifras, reglas del repo (sin `# Título`, lenguaje en los bloques de código, `alt` de los diagramas), precisión técnica y texto con aire de IA.
 - **Cómo:** «revisa el borrador de broken authentication con editorial-reviewer», o sin decir el post: toma el borrador más reciente.
 - **Solo lectura** (`Read`, `Glob`, `Grep`): devuelve un veredicto, los bloqueantes, las mejoras con la cita exacta y una propuesta, una tabla de frases con aire de IA y los cambios de SEO. Los cambios los aplicas tú o se los pides a Claude después.
 - **Complementos:** para una pasada más a fondo sobre el estilo, combínalo con la skill `unslop` (plugin instalado a nivel de usuario, no en el repo).
@@ -211,7 +211,7 @@ Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que 
 - **Para qué:** que los ejemplos de C# de un post compilen con el SDK actual, no usen APIs obsoletas y, cuando el post dice que vienen de [entry-hub](https://github.com/mookie-studio/entry-hub), coincidan con el repo.
 - **Cómo:** «verifica el código del post de broken authentication con code-sample-verifier».
   1. `.claude/scripts/extract-code-blocks.mjs` extrae los bloques `csharp` a ficheros numerados, con la línea del post en la que empieza cada uno. Es determinista y se puede usar a mano: `node .claude/scripts/extract-code-blocks.mjs <post> <dir> [lenguaje|all]`.
-  2. El subagente clasifica cada bloque (compilable, fragmento envolvible o ilustrativo), envuelve los fragmentos **sin tocar su contenido** y los compila en un proyecto `net10.0` temporal con `-warnaserror:CS0618,CS0612` para detectar APIs obsoletas.
+  2. El subagente clasifica cada bloque (compilable, fragmento envolvible o ilustrativo), envuelve los fragmentos **sin tocar su contenido** y los compila en un proyecto temporal (con el framework que declare el post o, si no, `net10.0`) con `-warnaserror:CS0618,CS0612` para detectar APIs obsoletas.
   3. Si el post cita entry-hub, lo clona (`--depth 1`) y compara cada bloque con el código real.
 - **Resultado:** un resumen con la versión del SDK, los bloqueantes con el error literal del compilador y la corrección propuesta, una tabla por bloque (✅ compila, ❌ no compila, ⚠️ obsoleta, 📝 ilustrativo) con su estado frente a entry-hub, y los envoltorios y stubs usados para poder reproducirlo.
 - **No edita el repo:** trabaja en un directorio de `mktemp` y da su ruta al final.
@@ -220,13 +220,13 @@ Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que 
 
 ### `seo-linker`
 
-- **Para qué:** el enlazado interno dentro del texto, que es lo que le dice a Google que el blog cubre un tema a fondo (estrategia editorial, «Idea central»). El 2026-11-29, 58 de los 98 posts no enlazaban a ningún otro. La caja de la serie y los posts relacionados ya los pone el layout; este subagente se ocupa de los enlaces en contexto.
+- **Para qué:** el enlazado interno dentro del texto, que es lo que le dice a Google que el blog cubre un tema a fondo. El 2026-11-29, 58 de los 98 posts no enlazaban a ningún otro. La caja de la serie y los posts relacionados ya los pone el layout; este subagente se ocupa de los enlaces en contexto.
 - **Cómo:**
   - **Modo post:** «propón enlaces para el borrador de broken authentication con seo-linker». Devuelve enlaces de salida hacia posts publicados y de entrada desde posts publicados.
   - **Modo auditoría:** «audita la serie ef-core con seo-linker». Revisa los posts sin enlaces de entrada o de salida.
 - **`.claude/scripts/posts-index.mjs`:** un índice de todos los posts (id, estado, idioma, tema, serie, enlaces recibidos y enlaces que salen, palabras, título y resumen; con `--json`, también los encabezados). Admite `--series <id>` y `--topic <id>`, y también lo usa `series-continuity`. Se puede usar a mano.
 - **Resultado:** tablas con la **frase literal actual** y la misma frase con el enlace, listas para buscar y sustituir, el destino y el porqué, más los candidatos descartados con su motivo.
-- **Reglas que aplica:** solo destinos publicados y del mismo idioma, un enlace por destino, en la primera mención natural, con un texto descriptivo, rutas `/slug` sin barra final, anclas comprobadas en `dist/` y los enlaces de entrada hacia un borrador marcados para aplicar el día que se publique.
+- **Reglas que aplica:** solo destinos ya visibles (publicados y con fecha de hoy o anterior) y del mismo idioma, un enlace por destino, en la primera mención natural, con un texto descriptivo, rutas `/slug` sin barra final, anclas comprobadas en `dist/` y los enlaces de entrada hacia un borrador o un post programado marcados para aplicar el día que salga.
 - **Solo lectura**, salvo que ejecuta el script del índice y `grep`.
 - **Probado con:** el borrador de Broken Authentication (2027-01-05, con 1 enlace de entrada y 1 de salida). Propuso 4 enlaces de salida (Scalar y `user-jwts`, la audiencia en el post de OAuth, los tokens de test de Aspire y el endpoint de SSE) y 3 de entrada desde posts publicados, todos con su sección exacta. Descartó con motivo los posts de BOLA (borradores y ya en la caja de la serie) y un segundo enlace al mismo destino. Las 4 anclas con tilde que propuso existen en el HTML. De la prueba salieron las reglas de comprobar anclas (`check-links.mjs` no lo hace) y de aplicar los enlaces de entrada el día de la publicación.
 

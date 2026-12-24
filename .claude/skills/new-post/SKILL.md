@@ -8,13 +8,13 @@ allowed-tools: Read, Glob, Grep, Write, Bash(ls:*), Bash(pnpm check)
 
 # Nuevo post
 
-Crea el borrador de un post a partir de `$ARGUMENTS`. Las reglas de fondo están en `README.md` (sección «Escribir un post») y en `docs/estrategia-editorial.md`. Si algo de aquí choca con ellos, mandan ellos.
+Crea el borrador de un post a partir de `$ARGUMENTS`. Las reglas de fondo están en `README.md` (sección «Escribir un post»). Si algo de aquí choca con él, manda el README.
 
 ## 1. Reúne el contexto
 
 1. Lee `src/data/topics.yml` y `src/data/series.yml`. `topic` tiene que ser un `id` de topics y `series`, si la hay, un `id` de series. No inventes ids: si ninguno encaja, propón uno y para hasta que Mookie lo confirme, porque un tema nuevo también necesita CSS (ver README, «Temas»).
 2. Si el post va en una serie, lista sus posts (`grep -l "^series: <id>$" src/content/posts/*`) y lee el front matter del último. Así sabes la fecha que toca y qué post enlazar.
-3. Fecha: si no viene en los argumentos, usa la del último post de la serie o del blog más el ritmo de «Orden y ritmo» en `docs/estrategia-editorial.md`. Si el ritmo real de los últimos posts (`node .claude/scripts/posts-index.mjs | tail -15`) no coincide con el de la estrategia, dilo y pregunta cuál aplicar en lugar de elegir tú. Di qué fecha has elegido y por qué.
+3. Fecha: si no viene en los argumentos, usa la del último post programado de todo el blog más 2 días, la separación mínima que pide `CLAUDE.md`. Di qué fecha has elegido y por qué.
 
 ## 2. Nombre del fichero
 

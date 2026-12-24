@@ -156,7 +156,7 @@ Si un diagrama merece movimiento, se dibuja a mano como SVG con animación (SMIL
 | `public/js/site.js` | Modo oscuro y botón de copiar código |
 | `diagrams/` | Fuentes Mermaid, temas de color y scripts de renderizado |
 | `scripts/` | Validaciones del CI: referencias del contenido (`check-content-refs.mjs`) y enlaces internos (`check-links.mjs`) |
-| `docs/` | Flujo de trabajo, automatizaciones de Claude Code, estrategia editorial y Cloudflare |
+| `docs/` | Flujo de trabajo, automatizaciones de Claude Code y Cloudflare |
 | `.claude/`, `.mcp.json` | Skills, subagentes, hooks y servidores MCP de Claude Code |
 
 ## Publicar

@@ -1,6 +1,6 @@
 ---
 name: series-continuity
-description: Revisa una serie entera del blog como un todo (orden, solapes, promesas entre posts que no se cumplen, coherencia del ejemplo y la terminología, ritmo de fechas y si la descripción de la serie se corresponde con lo que contiene) y devuelve una lista priorizada de cambios. Solo lectura. Úsalo al cerrar una serie, al añadirle un post o cuando Mookie pida revisar una serie.
+description: Revisa una serie entera del blog como un todo (orden, solapes, promesas entre posts que no se cumplen, coherencia del ejemplo y la terminología, fechas y si la descripción de la serie se corresponde con lo que contiene) y devuelve una lista priorizada de cambios. Solo lectura. Úsalo al cerrar una serie, al añadirle un post o cuando Mookie pida revisar una serie.
 tools: Read, Glob, Grep, Bash
 model: inherit
 ---
@@ -12,7 +12,6 @@ Revisas **una serie completa** del blog de Mookie. Los otros revisores miran un 
 1. La serie: su entrada en `src/data/series.yml` (`id`, `name` y `description`). Si no te dicen cuál, pregunta; no elijas tú.
 2. El índice de la serie: `node .claude/scripts/posts-index.mjs --json --series <id>`. Te da, por fecha, cada post con su estado de publicación, sus encabezados, sus palabras y sus enlaces internos de salida.
 3. Lee **cada post entero**, en orden de fecha. En las series largas (más de 10 posts), lee entera la introducción, el cierre y los encabezados de todos, y entra en el cuerpo solo cuando haga falta para confirmar un hallazgo. Dilo en el informe.
-4. Lee las secciones «Orden y ritmo» y «Cada post» de `docs/estrategia-editorial.md`.
 
 ## 1. Qué revisas
 
@@ -34,7 +33,7 @@ Revisas **una serie completa** del blog de Mookie. Los otros revisores miran un 
 - **Las versiones:** la misma versión de .NET y de los paquetes en toda la serie, salvo que un post explique el cambio.
 
 ### Calendario
-- Fechas: compáralas con el ritmo de «Orden y ritmo» en `docs/estrategia-editorial.md`. Marca los saltos, las fechas duplicadas y los días festivos señalados. Si toda la cola del blog sigue otro ritmo distinto del de la estrategia, dilo **una vez** como una decisión pendiente de Mookie (mantener la estrategia o actualizarla), no como un fallo de esta serie.
+- Fechas: los posts pendientes van separados al menos 2 días y sin solapes (`CLAUDE.md`). Marca los incumplimientos, las fechas duplicadas y los días festivos señalados.
 - Los borradores (`published: false`) con fechas ya pasadas.
 
 ### Enlazado

@@ -14,7 +14,7 @@ Orden: primero lo que evita errores publicados (datos y código), después serie
 
 | | Decisión | Contexto |
 | --- | --- | --- |
-| ☐ | **Ritmo de publicación** | `estrategia-editorial.md` dice «un post por semana, siempre el mismo día», pero desde septiembre de 2026 el calendario publica cada 2 días (51 de 64 intervalos) y el día de la semana va rotando. Hay dos opciones: mantener la estrategia y reorganizar las fechas de la cola (por ejemplo, OWASP los martes 5, 12 y 19 de enero), o actualizar «Orden y ritmo» a cada 2 días. Mientras tanto, `/new-post`, `/series-new` y `series-continuity` no eligen: muestran los dos ritmos y preguntan. |
+| ☑ | **Ritmo de publicación** | Se eliminó la estrategia editorial, que pedía un post por semana. Queda la regla de `CLAUDE.md`: al menos 2 días entre posts y sin solapes. |
 | ☐ | **Mejoras menores de la serie OWASP** | `series-continuity` propuso tres que no se aplicaron: llamar «handler de autorización» al `AuthorizationHandler` en el post 1, fijar «Broken Authentication (API2)» como nombre principal y decir una vez qué versión de .NET usa entry-hub. |
 | ☐ | **Borrar la rama remota de #97** | `chore/update-dependencies-2026-11-29` sigue en GitHub. Su commit ya está en esta rama y el PR #97 está cerrado. |
 
@@ -22,7 +22,7 @@ Orden: primero lo que evita errores publicados (datos y código), después serie
 
 | | Tarea | Contexto |
 | --- | --- | --- |
-| ☐ | Verificar Search Console para `mookiefumi.com` | Ya estaba pendiente en la estrategia. Sin ella no hay datos para `/search-console-review`. |
+| ☐ | Verificar Search Console para `mookiefumi.com` | Sin ella no hay datos para `/search-console-review`. |
 | ☐ | Aplicar los enlaces de entrada al post de Broken Authentication | Están en [`enlaces-pendientes.md`](enlaces-pendientes.md). Los aplica `/publish-post` el día que se publique. |
 | ☐ | Primera publicación real con `/publish-post` | No se ha podido probar de punta a punta sin publicar. Revisa cada paso la primera vez. |
 | ☐ | Instalar pnpm en esta máquina | `npm i -g pnpm@10.28.0` (Node 26 ya no trae corepack). Mientras tanto, `npx -y pnpm@10.28.0`. |
@@ -56,7 +56,7 @@ Orden: primero lo que evita errores publicados (datos y código), después serie
 
 | | Pieza | Tipo | Qué hace |
 | --- | --- | --- | --- |
-| ☑ | `/search-console-review` | Skill | El informe mensual de la sección «Qué se mide» de la estrategia: indexadas frente a publicadas, consultas y series |
+| ☑ | `/search-console-review` | Skill | El informe mensual de Search Console: indexadas frente a publicadas, consultas y series |
 
 ## Fase 4. Voz y tono: que no suene a IA
 

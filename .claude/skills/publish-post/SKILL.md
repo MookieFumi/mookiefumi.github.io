@@ -15,11 +15,11 @@ Publica el post que indique `$ARGUMENTS`. Publicar es irreversible en la prácti
 1. Busca el post en `src/content/posts/` a partir de los argumentos. Si hay más de un candidato, pregunta cuál.
 2. Tiene que tener `published: false`. Si ya está publicado, dilo y termina.
 3. **Rama:** `git branch --show-current` no puede ser `main`. Si lo es, para y pide crear una rama (`feat/post-<slug-corto>`), como dice `docs/flujo-de-trabajo.md`.
-4. **Fecha:** el sitio publica en cuanto `published` es `true`, sin mirar la fecha (`src/lib/posts.ts`). Compara `date` con hoy (`date +%F`):
-   - si `date` es futura, el post saldría hoy con una fecha que aún no ha llegado;
-   - si es pasada, saldría por detrás de posts más nuevos en el RSS.
+4. **Fecha:** un post con `published: true` sale el día de su `date`, hora de España (`src/lib/posts.ts`; `deploy.yml` reconstruye el sitio cada día). Compara `date` con hoy (`date +%F`):
+   - si `date` es futura, queda programado: no cambies la fecha salvo que Mookie quiera adelantarlo;
+   - si es pasada, saldría por detrás de posts más nuevos en el RSS. Propón la fecha de hoy y recuerda el ritmo de `docs/estrategia-editorial.md` (un post por semana, el mismo día).
 
-   En los dos casos, propón la fecha de hoy y recuerda el ritmo de `docs/estrategia-editorial.md` (un post por semana, el mismo día). La decisión es de Mookie.
+   La decisión es de Mookie.
 
 ## 2. Revisores
 
@@ -40,6 +40,8 @@ Si hay bloqueantes, **para aquí**: propón las correcciones y no publiques. Moo
 
 ## 3. Confirmación
 
+Antes de pedir confirmación, pregunta si el post ya ha pasado por `/unslop`: es el último paso de todo post (`CLAUDE.md`). Si no, para hasta que pase.
+
 Sin bloqueantes, o con los que Mookie haya aceptado explícitamente, muestra:
 - la URL final, `https://mookiefumi.com/<slug>`;
 - la fecha con la que sale;
@@ -50,7 +52,7 @@ Después, **pide confirmación explícita para publicar.** No sigas sin un «sí
 ## 4. Publica y valida
 
 1. Cambia `published: false` por `published: true`. Si Mookie aceptó otra fecha, cambia también `date`.
-2. **Enlaces pendientes:** busca en `docs/enlaces-pendientes.md` las filas cuyo destino es este post. Para cada una, sustituye en el post de origen la «frase actual» por la «frase con enlace» y borra la fila del fichero. Si la frase de origen ya no está igual, no la fuerces: dilo y deja la fila. Estos cambios van en el mismo commit que la publicación.
+2. **Enlaces pendientes:** si `date` es futura, no los apliques todavía (la página aún no existe y fallaría `check-links.mjs`); deja las filas y avisa de que habrá que aplicarlas ese día. Si no, busca en `docs/enlaces-pendientes.md` las filas cuyo destino es este post. Para cada una, sustituye en el post de origen la «frase actual» por la «frase con enlace» y borra la fila del fichero. Si la frase de origen ya no está igual, no la fuerces: dilo y deja la fila. Estos cambios van en el mismo commit que la publicación.
 3. Valida: `pnpm check`, `pnpm build` y `node scripts/check-links.mjs`. Si `pnpm` no está en el PATH, usa `npx -y pnpm@10.28.0`. Si algo falla, corrígelo o devuelve el post a `published: false` y explica por qué.
 4. Haz el commit en la rama actual, solo con el post (y sus imágenes o diagramas si son nuevos), más los posts de origen y `docs/enlaces-pendientes.md` si se aplicaron enlaces pendientes:
 
@@ -61,7 +63,7 @@ Después, **pide confirmación explícita para publicar.** No sigas sin un «sí
    Reviewed with editorial-reviewer, fact-checker[, code-sample-verifier].
    ```
 
-   Termina con la línea de coautoría que indique la sesión. **No hagas push ni abras ni fusiones PRs** salvo que Mookie lo pida: el post sale cuando el PR llega a `main`.
+   No añadas líneas de coautoría ni referencias a Claude. **No hagas push ni abras ni fusiones PRs** salvo que Mookie lo pida: el post sale cuando el PR está en `main` y ha llegado su `date`.
 
 ## 5. Borrador de LinkedIn en Typefully
 
@@ -78,4 +80,4 @@ Con el MCP de Typefully:
 
 ## 6. Informa
 
-Termina con: el commit creado, la URL que tendrá el post, el enlace al borrador de Typefully y lo que falta para que salga (push, PR y merge con squash).
+Termina con: el commit creado, la URL que tendrá el post, el día en que saldrá, el enlace al borrador de Typefully y lo que falta para que salga (push, PR y merge con squash).

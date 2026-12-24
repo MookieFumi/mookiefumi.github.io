@@ -14,7 +14,7 @@ Orden: primero lo que evita errores publicados (datos y código), después serie
 
 | | Decisión | Contexto |
 | --- | --- | --- |
-| ☐ | **Ritmo de publicación** | `estrategia-editorial.md` dice «un post por semana, siempre el mismo día», pero desde septiembre de 2026 el calendario publica cada 2 días (51 de 64 intervalos) y el día de la semana va rotando. Hay dos opciones: mantener la estrategia y reorganizar las fechas de la cola (por ejemplo, OWASP los martes 5, 12 y 19 de enero), o actualizar «Orden y ritmo» a cada 2 días. Mientras tanto, `/new-post`, `/series-new` y `series-continuity` no eligen: muestran los dos ritmos y preguntan. |
+| ☑ | **Ritmo de publicación** | Se quitó «un post por semana» de la estrategia. Queda la regla de `CLAUDE.md`: al menos 2 días entre posts y sin solapes. |
 | ☐ | **Mejoras menores de la serie OWASP** | `series-continuity` propuso tres que no se aplicaron: llamar «handler de autorización» al `AuthorizationHandler` en el post 1, fijar «Broken Authentication (API2)» como nombre principal y decir una vez qué versión de .NET usa entry-hub. |
 | ☐ | **Borrar la rama remota de #97** | `chore/update-dependencies-2026-11-29` sigue en GitHub. Su commit ya está en esta rama y el PR #97 está cerrado. |
 

@@ -18,9 +18,8 @@ Cada grupo de abajo sería una serie nueva en `src/data/series.yml`. Cada post n
 | IA en .NET | 10 Microsoft.Extensions.AI, 12 Agent Framework, 13 RAG, 11 Spec Kit vs. OpenSpec | Series de OpenSpec y MCP |
 | Plataforma .NET | 14 Novedades de .NET 10 y C# 14, 15 HybridCache, 16 Native AOT, 19 Single-file apps | |
 
-## Orden y ritmo
+## Orden
 
-- **Un post por semana**, siempre el mismo día, antes que cuatro seguidos y un mes de silencio. El blog pasó de agosto a septiembre con varios posts en pocos días; para Google y para quien se suscribe al RSS es más útil un ritmo estable.
 - **Un grupo cada vez.** Empezar por APIs y arquitectura (4, 8) porque es la base de los siguientes, seguir con Aspire (5, 6, 9) y después IA (10, 12, 13, 11). Plataforma .NET encaja como posts cortos entre grupos.
 - **Novedades de .NET 10 y C# 14** es la idea con más caducidad: si .NET 11 sale en noviembre, conviene publicarla ya o convertirla en «de .NET 10 a .NET 11».
 - **Supply chain** (18) cierra la serie de gobernanza, así que va donde se enlace con CPM, Directory.Build.props y las Actions.

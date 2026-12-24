@@ -56,12 +56,12 @@ Los hooks no se pueden «olvidar»: los ejecuta Claude Code, no el modelo. Las s
 
 ## Escribir un post
 
-1. **Elegir el tema** en [`estrategia-editorial.md`](estrategia-editorial.md): qué grupo toca, qué serie y qué fecha.
+1. **Elegir el tema:** qué serie y qué fecha.
 2. **Rama:** `feat/post-<slug-corto>`.
 3. **Esqueleto:** `/new-post <tema> --serie <id>`. Crea el fichero con `published: false` y el front matter validado.
 4. **Escribir.** Con `pnpm dev` levantado, el post se ve en `http://localhost:4321/<slug>`. Si hace falta, `/diagram <qué debe mostrar> --post <slug>`.
 5. **Revisión visual:** «abre el post con Playwright en tema claro y oscuro y en ancho de móvil».
-6. **Revisiones mientras escribes**, cuando quieras: `editorial-reviewer` (estilo y estrategia), `fact-checker` (datos y fuentes) y `code-sample-verifier` (que el C# compila y coincide con entry-hub).
+6. **Revisiones mientras escribes**, cuando quieras: `editorial-reviewer` (estilo y estructura), `fact-checker` (datos y fuentes) y `code-sample-verifier` (que el C# compila y coincide con entry-hub).
 7. **Validación:** el hook ejecuta `pnpm check` al final de cada turno que tocó `src/`. Antes del PR, ejecuta `pnpm build` y `node scripts/check-links.mjs`.
 8. **PR** con `feat(posts): add post on <tema>`. Si el post sale más adelante, puede fusionarse con `published: false`.
 9. **Publicar:** `/publish-post <slug>`. Pasa los tres revisores, para si hay bloqueantes, pide confirmación, cambia a `published: true`, valida, hace el commit y crea el borrador de LinkedIn en Typefully **sin programar**. Después: push, PR y merge con squash.
@@ -117,7 +117,7 @@ La primera semana de cada mes:
 
 ## Mantener las automatizaciones
 
-- **Si cambia una regla** del README o de la estrategia editorial, revisa la skill o el subagente que la aplica (`new-post`, `diagram`, `editorial-reviewer`). La tabla de [`claude-code.md`](claude-code.md) dice qué pieza vive en qué fichero.
+- **Si cambia una regla** del README, revisa la skill o el subagente que la aplica (`new-post`, `diagram`, `editorial-reviewer`). La tabla de [`claude-code.md`](claude-code.md) dice qué pieza vive en qué fichero.
 - **Pieza nueva:** cada skill, subagente o hook va en su propio commit `chore(claude): …` y con su sección en `claude-code.md`: para qué sirve, cómo se usa, sus límites y con qué se probó.
 - **Probar un hook** sin abrir Claude Code: pásale por stdin el JSON que recibiría (hay un ejemplo en `claude-code.md`).
 - **Si un hook molesta** en un caso legítimo, no lo desactives a escondidas: ajusta la regla en su script y documenta el caso.

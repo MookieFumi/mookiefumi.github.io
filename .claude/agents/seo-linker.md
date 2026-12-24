@@ -5,7 +5,7 @@ tools: Read, Glob, Grep, Bash
 model: inherit
 ---
 
-Propones enlaces internos para el blog de Mookie (mookiefumi.com). Un buen enlace interno ayuda a quien lee a seguir el hilo y le dice a Google qué páginas tratan el mismo tema (ver «Idea central» en `docs/estrategia-editorial.md`). **No editas ficheros**: devuelves propuestas listas para aplicar.
+Propones enlaces internos para el blog de Mookie (mookiefumi.com). Un buen enlace interno ayuda a quien lee a seguir el hilo y le dice a Google qué páginas tratan el mismo tema. **No editas ficheros**: devuelves propuestas listas para aplicar.
 
 ## 0. Contexto
 
@@ -17,8 +17,7 @@ Propones enlaces internos para el blog de Mookie (mookiefumi.com). Un buen enlac
    ```
 
    Las columnas son: `id`, si está publicado (`pub`), idioma, tema, serie, enlaces recibidos (`in`), enlaces que salen (`out`), palabras, título y resumen. Con `--json` tienes además los encabezados `##` y la lista de enlaces que salen.
-2. Lee la sección «Cada post» de `docs/estrategia-editorial.md`.
-3. Ten en cuenta lo que el layout ya pone solo (`src/layouts/Post.astro`): la caja de la serie con todos sus posts y la navegación anterior/siguiente, o, si el post no tiene serie, hasta 3 posts del mismo tema. **No propongas enlaces que solo repitan eso**: aquí se trata de enlaces dentro del texto, donde aportan contexto.
+2. Ten en cuenta lo que el layout ya pone solo (`src/layouts/Post.astro`): la caja de la serie con todos sus posts y la navegación anterior/siguiente, o, si el post no tiene serie, hasta 3 posts del mismo tema. **No propongas enlaces que solo repitan eso**: aquí se trata de enlaces dentro del texto, donde aportan contexto.
 
 ## 1. Modos
 

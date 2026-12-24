@@ -1,6 +1,6 @@
 ---
 name: search-console-review
-description: Informe mensual de Search Console del blog, la sección «Qué se mide» de la estrategia editorial. A partir de las exportaciones CSV de Search Console, calcula indexados frente a publicados, clics e impresiones por serie y su evolución, las consultas y las oportunidades; propone acciones y guarda el informe en docs/seo/. Solo cuando Mookie lo pida.
+description: Informe mensual de Search Console del blog. A partir de las exportaciones CSV de Search Console, calcula indexados frente a publicados, clics e impresiones por serie y su evolución, las consultas y las oportunidades; propone acciones y guarda el informe en docs/seo/. Solo cuando Mookie lo pida.
 argument-hint: "[aaaa-mm]"
 disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash(ls:*), Bash(mkdir -p docs/seo), Bash(unzip:*), Bash(date:*), Bash(node .claude/scripts/search-console-report.mjs:*), Bash(node .claude/scripts/posts-index.mjs:*), Bash(git add:*), Bash(git commit:*), Bash(git branch:*)
@@ -8,7 +8,7 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Bash(ls:*), Bash(mkdir -p docs/seo
 
 # Informe mensual de Search Console
 
-Hace el informe del mes `$ARGUMENTS` (`aaaa-mm`; por defecto, el mes anterior al de hoy). Es la medición que pide «Qué se mide» en `docs/estrategia-editorial.md`: páginas indexadas frente a publicadas, consultas con impresiones y qué serie tiene más clics. Y su regla: **si una serie no mueve nada en tres meses, se revisa su título o su enfoque antes de escribir más posts de ella.**
+Hace el informe del mes `$ARGUMENTS` (`aaaa-mm`; por defecto, el mes anterior al de hoy). Mide páginas indexadas frente a publicadas, consultas con impresiones y qué serie tiene más clics. Y aplica una regla: **si una serie no mueve nada en tres meses, se revisa su título o su enfoque antes de escribir más posts de ella.**
 
 No hay conexión directa con Search Console: se trabaja con las exportaciones CSV que descarga Mookie. Los CSV no se versionan (`.search-console/` está en `.gitignore`); el informe sí.
 
@@ -20,7 +20,7 @@ Busca los CSV en `.search-console/<aaaa-mm>/`. Si hay un `.zip`, descomprímelo 
 2. **Indexación** (opcional, pero sin ella no hay «indexados frente a publicados»): Indexación → Páginas → «Ver datos sobre las páginas indexadas» → Exportar → CSV.
 3. Déjalo todo en `.search-console/<aaaa-mm>/`, sin cambiar los nombres de los ficheros.
 
-Si Search Console aún no está verificado para `mookiefumi.com` (la estrategia lo tenía pendiente), no habrá datos: dilo y termina.
+Si Search Console aún no está verificado para `mookiefumi.com` (está pendiente en `docs/plan-claude-code.md`), no habrá datos: dilo y termina.
 
 ## 2. Genera las tablas
 
@@ -39,11 +39,11 @@ node .claude/scripts/search-console-report.mjs .search-console/<aaaa-mm> --month
 Sustituye el comentario de la sección final del `.md` por tu análisis. Sin repetir las tablas: qué significan y qué hacer.
 
 - **Series:**
-  - las que tienen `Meses sin clics` ≥ 3 (⚠️): la estrategia manda revisar su título o su enfoque **antes** de escribir más posts de ellas. Propón un título o un enfoque concretos y si conviene pausar los borradores de esa serie (`node .claude/scripts/posts-index.mjs --series <id>`);
+  - las que tienen `Meses sin clics` ≥ 3 (⚠️): hay que revisar su título o su enfoque **antes** de escribir más posts de ellas. Propón un título o un enfoque concretos y si conviene pausar los borradores de esa serie (`node .claude/scripts/posts-index.mjs --series <id>`);
   - las que más crecen o caen, y una explicación plausible (posts nuevos, estacionalidad), sin inventar causas.
 - **Indexación:** si hay publicados sin indexar, cuántos son recientes (Google tarda) y cuántos llevan meses. Para los antiguos, propón revisarlos en Search Console con «Inspección de URLs».
 - **Oportunidades:** para cada consulta de la tabla, el post que debería ganarla y el cambio de título o de `description` que la acercaría. Esos cambios se aplican con `/update-post`.
-- **Contenido:** consultas con impresiones que ningún post responde bien son ideas para `docs/estrategia-editorial.md`. Propónlas, pero no edites la estrategia sin confirmación.
+- **Contenido:** consultas con impresiones que ningún post responde bien son ideas para posts nuevos. Propónlas en el informe.
 - Termina con **tres acciones como máximo** para el mes siguiente, ordenadas por impacto.
 
 ## 4. Guarda

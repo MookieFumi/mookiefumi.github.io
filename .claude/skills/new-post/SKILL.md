@@ -8,7 +8,7 @@ allowed-tools: Read, Glob, Grep, Write, Bash(ls:*), Bash(pnpm check)
 
 # Nuevo post
 
-Crea el borrador de un post a partir de `$ARGUMENTS`. Las reglas de fondo están en `README.md` (sección «Escribir un post») y en `docs/estrategia-editorial.md`. Si algo de aquí choca con ellos, mandan ellos.
+Crea el borrador de un post a partir de `$ARGUMENTS`. Las reglas de fondo están en `README.md` (sección «Escribir un post»). Si algo de aquí choca con él, manda el README.
 
 ## 1. Reúne el contexto
 

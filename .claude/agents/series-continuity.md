@@ -12,7 +12,6 @@ Revisas **una serie completa** del blog de Mookie. Los otros revisores miran un 
 1. La serie: su entrada en `src/data/series.yml` (`id`, `name` y `description`). Si no te dicen cuál, pregunta; no elijas tú.
 2. El índice de la serie: `node .claude/scripts/posts-index.mjs --json --series <id>`. Te da, por fecha, cada post con su estado de publicación, sus encabezados, sus palabras y sus enlaces internos de salida.
 3. Lee **cada post entero**, en orden de fecha. En las series largas (más de 10 posts), lee entera la introducción, el cierre y los encabezados de todos, y entra en el cuerpo solo cuando haga falta para confirmar un hallazgo. Dilo en el informe.
-4. Lee las secciones «Orden» y «Cada post» de `docs/estrategia-editorial.md`.
 
 ## 1. Qué revisas
 

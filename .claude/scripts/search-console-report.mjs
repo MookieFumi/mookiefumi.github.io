@@ -158,7 +158,7 @@ const seriesRows = [...series.values()]
       position: s.impressions ? s.weighted / s.impressions : 0,
       deltaClicks: prev ? s.clicks - prev.clicks : null,
       deltaImpressions: prev ? s.impressions - prev.impressions : null,
-      // Strategy, «Qué se mide»: a series without clicks for three months gets its title or angle reviewed.
+      // Review rule: a series without clicks for three months gets its title or angle reviewed.
       monthsWithoutClicks: s.clicks > 0 ? 0 : (prev?.monthsWithoutClicks ?? 0) + 1,
     };
   })

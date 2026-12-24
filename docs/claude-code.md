@@ -49,7 +49,7 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
 - **Para qué:** crear el borrador de un post con las reglas del repo ya aplicadas. Son las que más fallan a mano: el nombre `aaaa-mm-dd-slug` (que será la URL para siempre), un `topic` y una `series` que existan en `src/data/`, la `description` escrita para SEO, nada de `# Título` en el cuerpo y `published: false`.
 - **Cómo:** `/new-post HybridCache en .NET 10 --serie ef-core`, o con fecha: `/new-post Vertical slice --fecha 2027-01-12`. Deja un esqueleto con comentarios por sección, ejecuta `pnpm check` y dice qué falta.
 - **Solo la invocas tú** (`disable-model-invocation: true`): crear un post es una decisión editorial.
-- **Fuentes:** remite a `README.md` («Escribir un post») y a `docs/estrategia-editorial.md`. Si cambian esas reglas, actualiza también la skill.
+- **Fuentes:** remite a `README.md` («Escribir un post»). Si cambian esas reglas, actualiza también la skill.
 
 ### `/diagram`
 
@@ -72,9 +72,9 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
 
 ### `/series-new`
 
-- **Para qué:** crear una serie como pide la estrategia: comprobar antes que no se solapa con otra, dar un `id`, un nombre y una descripción pensados para búsqueda, y proponer un plan de posts con fechas.
+- **Para qué:** crear una serie: comprobar antes que no se solapa con otra, dar un `id`, un nombre y una descripción pensados para búsqueda, y proponer un plan de posts con fechas.
 - **Cómo:** `/series-new Plataforma .NET: HybridCache, Native AOT --posts 4`.
-  1. Lee la estrategia, `series.yml` y el índice de posts.
+  1. Lee `series.yml` y el índice de posts.
   2. Si el tema se solapa con una serie existente, propone **ampliarla**, con su plan, y para.
   3. Si no, propone la serie y el plan de posts y **para a pedir confirmación**.
   4. Con el sí, añade la entrada a `series.yml` y, si se le pide, crea los borradores con las reglas de `/new-post`.
@@ -114,7 +114,7 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
 
 ### `/search-console-review`
 
-- **Para qué:** el informe mensual de la sección «Qué se mide» de la estrategia: indexados frente a publicados, consultas con impresiones y qué serie tiene más clics. Aplica también su regla: **una serie que no mueve nada en tres meses se revisa antes de escribir más posts de ella.**
+- **Para qué:** el informe mensual de Search Console: indexados frente a publicados, consultas con impresiones y qué serie tiene más clics. Aplica también su regla: **una serie que no mueve nada en tres meses se revisa antes de escribir más posts de ella.**
 - **Cómo:** `/search-console-review 2026-12`.
   1. Busca las exportaciones CSV de Search Console en `.search-console/<aaaa-mm>/` (no se versionan). Si no están, explica qué descargar y para.
   2. Ejecuta `.claude/scripts/search-console-report.mjs`, que genera las tablas en `docs/seo/<aaaa-mm>.md` y un resumen en `docs/seo/<aaaa-mm>.json`.
@@ -193,7 +193,7 @@ Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que 
 
 ### `editorial-reviewer`
 
-- **Para qué:** pasar un borrador por los criterios de `docs/estrategia-editorial.md` y del README antes de publicarlo: título con intención de búsqueda, `description` a mano, tamaño de píldora, enlaces dentro de la serie, fuentes de las cifras, reglas del repo (sin `# Título`, lenguaje en los bloques de código, `alt` de los diagramas), precisión técnica y texto con aire de IA.
+- **Para qué:** pasar un borrador por los criterios del README antes de publicarlo: título con intención de búsqueda, `description` a mano, tamaño de píldora, enlaces dentro de la serie, fuentes de las cifras, reglas del repo (sin `# Título`, lenguaje en los bloques de código, `alt` de los diagramas), precisión técnica y texto con aire de IA.
 - **Cómo:** «revisa el borrador de broken authentication con editorial-reviewer», o sin decir el post: toma el borrador más reciente.
 - **Solo lectura** (`Read`, `Glob`, `Grep`): devuelve un veredicto, los bloqueantes, las mejoras con la cita exacta y una propuesta, una tabla de frases con aire de IA y los cambios de SEO. Los cambios los aplicas tú o se los pides a Claude después.
 - **Complementos:** para una pasada más a fondo sobre el estilo, combínalo con la skill `unslop` (plugin instalado a nivel de usuario, no en el repo).
@@ -220,7 +220,7 @@ Viven en `.claude/agents/<nombre>.md`. Trabajan en su propio contexto, así que 
 
 ### `seo-linker`
 
-- **Para qué:** el enlazado interno dentro del texto, que es lo que le dice a Google que el blog cubre un tema a fondo (estrategia editorial, «Idea central»). El 2026-11-29, 58 de los 98 posts no enlazaban a ningún otro. La caja de la serie y los posts relacionados ya los pone el layout; este subagente se ocupa de los enlaces en contexto.
+- **Para qué:** el enlazado interno dentro del texto, que es lo que le dice a Google que el blog cubre un tema a fondo. El 2026-11-29, 58 de los 98 posts no enlazaban a ningún otro. La caja de la serie y los posts relacionados ya los pone el layout; este subagente se ocupa de los enlaces en contexto.
 - **Cómo:**
   - **Modo post:** «propón enlaces para el borrador de broken authentication con seo-linker». Devuelve enlaces de salida hacia posts publicados y de entrada desde posts publicados.
   - **Modo auditoría:** «audita la serie ef-core con seo-linker». Revisa los posts sin enlaces de entrada o de salida.

@@ -70,7 +70,7 @@ Después, **pide confirmación explícita para publicar.** No sigas sin un «sí
 Con el MCP de Typefully:
 
 1. Lista los social sets (`list_social_sets`) y usa el de Mookie con LinkedIn. Si hay más de uno, pregunta.
-2. Crea un borrador (`create_draft`) **sin fecha ni programación**, como pide la estrategia editorial. El texto:
+2. Crea un borrador (`create_draft`) **sin fecha ni programación**. El texto:
    - abre con el caso o el problema del post, no con «Nuevo post:»;
    - en 3 a 5 líneas, cuenta qué aprende quien lo lea;
    - lleva el enlace `https://mookiefumi.com/<slug>`;

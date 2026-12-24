@@ -40,7 +40,7 @@ Orden: primero lo que evita errores publicados (datos y código), después serie
 | --- | --- | --- | --- | --- |
 | ☑ | `fact-checker` | Subagente (Read, Grep, WebSearch, WebFetch) | Verifica cada cifra, fecha, cita y versión del post contra su fuente enlazada, y marca lo que no tiene fuente o no cuadra | Detecta un dato alterado a propósito en un post de prueba |
 | ☑ | `code-sample-verifier` | Subagente (Read, Bash) | Extrae los bloques `csharp` y los compila en un proyecto temporal o contra `entry-hub`, y avisa de APIs obsoletas | Un post con un error de compilación provocado lo detecta |
-| ☑ | `/publish-post` | Skill, solo la invocas tú | Lista de comprobación (editorial-reviewer y fact-checker pasados), `published: true`, check, build y links, y el borrador de LinkedIn en Typefully sin programar | Publicar un post es un solo comando y no programa nada |
+| ☑ | `/publish-post` | Skill, solo la invocas tú | Lista de comprobación (editorial-reviewer y fact-checker pasados), `published: true`, check, build y links, y el texto de LinkedIn | Publicar un post es un solo comando y no programa nada |
 | ☑ | Dependencias al día y revisión semanal | `chore(deps)` + `.github/dependabot.yml` | Trae a esta rama la actualización de #97 (`sharp` y `@types/react`) y configura Dependabot semanal (los lunes), agrupado por ecosistema, con TypeScript 7 ignorado | Los lunes llega como mucho un PR por ecosistema |
 
 ## Fase 2. Series y SEO

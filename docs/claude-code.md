@@ -59,16 +59,16 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
 
 ### `/publish-post`
 
-- **Para qué:** convertir la publicación en un solo paso que no se salte nada: revisores, confirmación, `published: true`, validación, commit y borrador de LinkedIn.
+- **Para qué:** convertir la publicación en un solo paso que no se salte nada: revisores, confirmación, `published: true`, validación, commit y texto de LinkedIn.
 - **Cómo:** `/publish-post broken authentication`. Los pasos:
   1. Comprueba que el post es un borrador y que la rama no es `main`. Revisa también la fecha: el sitio publica un post con `published: true` el día de su `date` (`src/lib/posts.ts`), así que una fecha futura se respeta (queda programado) y una atrasada se propone cambiar a la de hoy.
   2. Lanza en paralelo `editorial-reviewer`, `fact-checker` y, si hay C#, `code-sample-verifier`, y junta sus resultados. **Si hay bloqueantes, para.**
   3. Comprueba que el post ha pasado por `/unslop`, muestra la URL, la fecha y la serie, y **pide confirmación explícita**.
   4. Cambia a `published: true`, ejecuta check, build y links, y hace el commit `feat(posts): publish <slug>` en la rama actual. **No hace push ni abre PRs.**
-  5. Crea el borrador de LinkedIn en Typefully **sin programar**, y avisa si la cuota de publicación está agotada.
+  5. Escribe el texto de LinkedIn para copiarlo a mano. No publica ni programa nada.
 - **Enlaces pendientes:** al publicar, aplica las filas de [`enlaces-pendientes.md`](enlaces-pendientes.md) cuyo destino es el post. Son enlaces hacia él desde posts publicados que no se podían poner mientras era borrador. Después las borra de ese fichero, todo en el mismo commit. Si el post queda programado, no las aplica todavía: hay que hacerlo el día que salga.
 - **Solo la invocas tú** (`disable-model-invocation: true`).
-- **Probado:** no de punta a punta, porque eso exige publicar un post real. Sí se ha comprobado que existen los tres subagentes y los ficheros que cita, cómo filtra `src/lib/posts.ts` y que el MCP de Typefully tiene un social set con LinkedIn conectado. Ese día (2026-11-29) la cuota de publicación estaba en 0 hasta el 1 de diciembre, y de ahí salió el aviso del paso 5. **La primera publicación real con esta skill sirve como prueba:** revisa cada paso.
+- **Probado:** no de punta a punta, porque eso exige publicar un post real. Sí se ha comprobado que existen los tres subagentes y los ficheros que cita, y cómo filtra `src/lib/posts.ts`. **La primera publicación real con esta skill sirve como prueba:** revisa cada paso.
 
 ### `/series-new`
 

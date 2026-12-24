@@ -56,4 +56,4 @@ Ejecuta `pnpm check`. Si falla por el front matter, corrígelo antes de terminar
 
 ## 6. Informa
 
-Termina con: la ruta del fichero, la URL local (`http://localhost:4321/<slug>`), la fecha y la serie elegidas y por qué, y lo que queda pendiente (escribir el texto, los diagramas, el borrador de LinkedIn en Typefully sin programar).
+Termina con: la ruta del fichero, la URL local (`http://localhost:4321/<slug>`), la fecha y la serie elegidas y por qué, y lo que queda pendiente (escribir el texto, los diagramas, el texto de LinkedIn).

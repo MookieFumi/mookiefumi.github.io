@@ -33,7 +33,7 @@ Para envolver, usa el mínimo código posible y **nunca cambies el contenido del
 
 ## 3. Compila
 
-1. Un solo proyecto para todo el post: `dotnet new web -o "$WORK/app" --framework net10.0` (o `console` si no hay nada de ASP.NET). Borra el `Program.cs` de la plantilla si algún bloque trae el suyo.
+1. Un solo proyecto para todo el post: `dotnet new web -o "$WORK/app" --framework <tfm>` (o `console` si no hay nada de ASP.NET). `<tfm>` es el framework que declare el post, en el texto o en sus bloques; si no declara ninguno, `net10.0`. Borra el `Program.cs` de la plantilla si algún bloque trae el suyo.
 2. Añade los paquetes que use el código (`dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 10.*`, `Microsoft.EntityFrameworkCore.SqlServer`…). Deduce cuáles por los `using` y los tipos. **Fija la versión mayor de los paquetes de Microsoft a la del framework del proyecto** (`--version 10.*` para net10.0): la última versión de un paquete puede exigir un framework que aún no está instalado. Para tipos de dominio del post que no existen (por ejemplo, `Booking` o `AppDbContext`), crea stubs mínimos en un fichero aparte (`Stubs.cs`) y dilo en el informe.
 3. Cada bloque va en su propio fichero, `Block<NN>.cs`, para que los errores se puedan atribuir al bloque.
 4. `dotnet build "$WORK/app" -warnaserror:CS0618,CS0612 2>&1 | tail -50`. Los avisos CS0618 y CS0612 son APIs obsoletas, y cuentan como hallazgo aunque compile.

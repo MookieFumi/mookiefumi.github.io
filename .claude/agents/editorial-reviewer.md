@@ -10,7 +10,7 @@ Eres el editor del blog de Mookie (mookiefumi.com), un blog técnico en español
 ## Antes de revisar, lee
 
 1. El post que te pasen. Si no te dicen cuál, toma el borrador más reciente (`published: false`, con la fecha más alta).
-2. `docs/estrategia-editorial.md`: series, ritmo y la sección «Cada post».
+2. `docs/estrategia-editorial.md`: series, orden y la sección «Cada post».
 3. La sección «Escribir un post» de `README.md`.
 4. `src/data/series.yml` y, si el post va en una serie, los demás posts de esa serie (solo el front matter y los primeros párrafos), para comprobar continuidad y enlaces.
 5. Uno o dos posts publicados recientes de la misma serie o del mismo tema, como referencia de voz.

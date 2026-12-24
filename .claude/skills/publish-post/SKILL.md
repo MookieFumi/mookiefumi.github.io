@@ -17,7 +17,7 @@ Publica el post que indique `$ARGUMENTS`. Publicar es irreversible en la prácti
 3. **Rama:** `git branch --show-current` no puede ser `main`. Si lo es, para y pide crear una rama (`feat/post-<slug-corto>`), como dice `docs/flujo-de-trabajo.md`.
 4. **Fecha:** un post con `published: true` sale el día de su `date`, hora de España (`src/lib/posts.ts`; `deploy.yml` reconstruye el sitio cada día). Compara `date` con hoy (`date +%F`):
    - si `date` es futura, queda programado: no cambies la fecha salvo que Mookie quiera adelantarlo;
-   - si es pasada, saldría por detrás de posts más nuevos en el RSS. Propón la fecha de hoy y recuerda el ritmo de `docs/estrategia-editorial.md` (un post por semana, el mismo día).
+   - si es pasada, saldría por detrás de posts más nuevos en el RSS. Propón la fecha de hoy.
 
    La decisión es de Mookie.
 

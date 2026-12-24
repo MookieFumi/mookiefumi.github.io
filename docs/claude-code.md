@@ -78,7 +78,7 @@ Viven en `.claude/skills/<nombre>/SKILL.md`. Se invocan con `/<nombre> <argument
   2. Si el tema se solapa con una serie existente, propone **ampliarla**, con su plan, y para.
   3. Si no, propone la serie y el plan de posts y **para a pedir confirmación**.
   4. Con el sí, añade la entrada a `series.yml` y, si se le pide, crea los borradores con las reglas de `/new-post`.
-- **Ritmo:** no impone ninguno. Mide el del calendario real y, si no coincide con «Orden y ritmo» de la estrategia, muestra los dos y pregunta. Detecta también las series en curso (con borradores, con fechas futuras o con una descripción que promete más posts) y pregunta si intercalar.
+- **Fechas:** separa los posts al menos 2 días, como pide `CLAUDE.md`. Detecta también las series en curso (con borradores, con fechas futuras o con una descripción que promete más posts) y pregunta si intercalar.
 - **Seguro de añadir antes de tiempo:** `/series/<id>` no se genera hasta que la serie tiene un post publicado.
 - **Solo la invocas tú.**
 - **Probado en seco** (pasos 1 a 3, sin escribir nada) con dos casos:
